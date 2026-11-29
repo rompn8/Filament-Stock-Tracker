@@ -35,6 +35,9 @@ export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: str
   }, [items, filter, search])
 
   const total = items.filter((i) => filter === 'all' || i.pool === filter).reduce((n, i) => n + i.qty, 0)
+  const shown = groups.reduce((n, [, list]) => n + list.reduce((m, i) => m + i.qty, 0), 0)
+  const searching = search.trim() !== ''
+  const plural = (n: number) => `${n} spool${n === 1 ? '' : 's'}`
   const openItem = items.find((i) => i.id === open)
 
   return (
@@ -47,7 +50,9 @@ export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: str
         ))}
       </div>
       <input className="search" type="search" placeholder="Search colour, brand, type or code…" value={search} onChange={(e) => setSearch(e.target.value)} />
-      <p className="muted small">{total} spool{total === 1 ? '' : 's'} in stock</p>
+      <p className="muted small" aria-live="polite">
+        {searching ? `${plural(shown)} ${shown === 1 ? 'matches' : 'match'} “${search.trim()}” · ${total} in stock` : `${plural(total)} in stock`}
+      </p>
 
       {groups.length === 0 && (
         <div className="empty">
