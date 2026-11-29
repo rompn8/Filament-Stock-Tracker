@@ -108,7 +108,7 @@ export function TeamScreen({ user, team }: { user: User; team: Team }) {
         <p>Signed in as <b>{user.email}</b></p>
         <button className="btn" onClick={() => signOut(auth)}>Sign out</button>
       </section>
-      <p className="muted small center">Peppercase Filament · stage 2 preview</p>
+      <p className="muted small center">Peppercase Filament · stage 2 preview · menus v2</p>
     </div>
   )
 }

@@ -112,7 +112,7 @@ BRANDS = [
 ]
 MATERIAL_GROUP = {"PA6": "Nylon", "PA11": "Nylon", "PA12": "Nylon", "PPA": "Nylon", "TPE": "TPU", "PVA": "Support"}
 MATERIAL_ORDER = ["PLA", "PETG", "ABS", "ASA", "TPU", "PCTG", "PC", "Nylon", "PET", "CPE", "PVB", "PP", "PPS", "PEI",
-                  "PEEK", "PCL", "Support", "Other"]
+                  "PEEK", "PCL", "HIPS", "Support", "Other"]
 KEEP_FULL = {"CF", "GF", "HS", "LW", "ST", "FR", "+", "PRO"}
 
 

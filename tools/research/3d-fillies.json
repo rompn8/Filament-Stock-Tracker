@@ -1,0 +1,464 @@
+{
+  "brand": "3D Fillies",
+  "sources": [
+    "https://3dfillies.com/plaplus-filament-175mm-1kg.html",
+    "https://3dfillies.com/carton-of-filaments-12",
+    "https://3dfillies.com/plasilk-filament-175mm-1kg.html",
+    "https://3dfillies.com/pla-matte-1-75mm.html",
+    "https://3dfillies.com/chromatic-pla-1kg.html",
+    "https://3dfillies.com/plasteel-filament-175mm-1kg",
+    "https://3dfillies.com/rainbow-rapid-1-75mm.html",
+    "https://3dfillies.com/multicolour-filament-1-75mm-1kg.html",
+    "https://3dfillies.com/petg-filament-175mm-1kg.html",
+    "https://3dfillies.com/abs-filament-175mm-1kg.html",
+    "https://3dfillies.com/nylon-1-75mm-1kg-black",
+    "https://3dfillies.com/specialty-filaments",
+    "https://www.facebook.com/3DFillies/videos/introducing-2-new-pla-australian-military-coloursdesert-sand-and-olive-drabhttps/573807846897998/",
+    "https://3dfilamentprofiles.com/filaments/3d-fillies"
+  ],
+  "materials": [
+    {
+      "material": "PLA",
+      "types": [
+        {
+          "type": "PLA+",
+          "fullName": "PLA+",
+          "colors": [
+            {
+              "name": "Green",
+              "hex": "#2E9E44",
+              "hexEstimated": true
+            },
+            {
+              "name": "Red",
+              "hex": "#D22B2B",
+              "hexEstimated": true
+            },
+            {
+              "name": "Blue",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "White",
+              "hex": "#F5F5F5",
+              "hexEstimated": true
+            },
+            {
+              "name": "Black",
+              "hex": "#111111",
+              "hexEstimated": true
+            },
+            {
+              "name": "Purple",
+              "hex": "#6A3D9A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Brown",
+              "hex": "#7B4B2A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Pastel Green",
+              "hex": "#B2E2C0",
+              "hexEstimated": true
+            },
+            {
+              "name": "Pastel Blue",
+              "hex": "#AEC6E8",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silver",
+              "hex": "#C0C0C0",
+              "hexEstimated": true
+            },
+            {
+              "name": "Gold",
+              "hex": "#D4AF37",
+              "hexEstimated": true
+            },
+            {
+              "name": "Transparent Yellow",
+              "hex": "#F5D90A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Transparent Orange",
+              "hex": "#F47B20",
+              "hexEstimated": true
+            },
+            {
+              "name": "Transparent Red",
+              "hex": "#D22B2B",
+              "hexEstimated": true
+            },
+            {
+              "name": "Transparent Purple",
+              "hex": "#6A3D9A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Transparent Green",
+              "hex": "#2E9E44",
+              "hexEstimated": true
+            },
+            {
+              "name": "Transparent Blue",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "Skin",
+              "hex": "#E8BEAC",
+              "hexEstimated": true
+            },
+            {
+              "name": "Yellow",
+              "hex": "#F5D90A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Pink",
+              "hex": "#F4A6C1",
+              "hexEstimated": true
+            },
+            {
+              "name": "Grey",
+              "hex": "#8A8D8F",
+              "hexEstimated": true
+            },
+            {
+              "name": "Orange",
+              "hex": "#F47B20",
+              "hexEstimated": true
+            },
+            {
+              "name": "Dark Grey",
+              "hex": "#4A4A4A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Lithophane White",
+              "hex": "#F7F7F2",
+              "hexEstimated": true
+            },
+            {
+              "name": "Sky Blue",
+              "hex": "#6EC1F0",
+              "hexEstimated": true
+            },
+            {
+              "name": "Transparent Grey",
+              "hex": "#8A8D8F",
+              "hexEstimated": true
+            },
+            {
+              "name": "Light Grey",
+              "hex": "#C8C8C8",
+              "hexEstimated": true
+            },
+            {
+              "name": "Midnight Blue",
+              "hex": "#191970",
+              "hexEstimated": true
+            },
+            {
+              "name": "Light Blue",
+              "hex": "#8EC9F0",
+              "hexEstimated": true
+            },
+            {
+              "name": "Dark Blue",
+              "hex": "#1B2A6B",
+              "hexEstimated": true
+            },
+            {
+              "name": "Olive Drab",
+              "hex": "#6B6B2E",
+              "hexEstimated": true
+            },
+            {
+              "name": "Desert Sand",
+              "hex": "#D2B48C",
+              "hexEstimated": true
+            },
+            {
+              "name": "Magenta",
+              "hex": "#D0368A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Fairy Floss",
+              "hex": "#F7B8D2",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "3D Fillies' flagship line ('widest range of colours in Australia'); 1kg, selected colours on 3kg. List assembled from the PLA+ carton-of-filaments colour selector (site writes names in lower case), the PLA+ 1kg listing, a Facebook post (Olive Drab, Desert Sand – military colours, c.2020) and Fairy Floss from 3dfilamentprofiles.com. Cached pages are several years old – current availability unverified. Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        },
+        {
+          "type": "Silk",
+          "fullName": "PLA+Silk",
+          "colors": [
+            {
+              "name": "Red",
+              "hex": "#D22B2B",
+              "hexEstimated": true
+            },
+            {
+              "name": "Purple",
+              "hex": "#6A3D9A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Midnight Blue",
+              "hex": "#191970",
+              "hexEstimated": true
+            },
+            {
+              "name": "Light Blue",
+              "hex": "#8EC9F0",
+              "hexEstimated": true
+            },
+            {
+              "name": "White",
+              "hex": "#F5F5F5",
+              "hexEstimated": true
+            },
+            {
+              "name": "Black",
+              "hex": "#111111",
+              "hexEstimated": true
+            },
+            {
+              "name": "Green",
+              "hex": "#2E9E44",
+              "hexEstimated": true
+            },
+            {
+              "name": "Dark Grey",
+              "hex": "#4A4A4A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Gold",
+              "hex": "#D4AF37",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silver",
+              "hex": "#C0C0C0",
+              "hexEstimated": true
+            },
+            {
+              "name": "Copper",
+              "hex": "#B87333",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "Copper (and older Gold/Silver versions) appear on the On Sale page – may be clearance. Other cached snapshots also showed Emerald Green, Brass, Antique Bronze but not confirmed for this product. Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        },
+        {
+          "type": "Matte",
+          "fullName": "PLA Matte",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#111111",
+              "hexEstimated": true
+            },
+            {
+              "name": "White",
+              "hex": "#F5F5F5",
+              "hexEstimated": true
+            },
+            {
+              "name": "Dark Grey",
+              "hex": "#4A4A4A",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "Three core colours. Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        },
+        {
+          "type": "Chromatic",
+          "fullName": "PLA Chromatic",
+          "colors": [
+            {
+              "name": "Firestorm",
+              "hex": "#C8502A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Supernova",
+              "hex": "#3A5FCD",
+              "hexEstimated": true
+            },
+            {
+              "name": "Twilight",
+              "hex": "#4B3A7A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Dragon's Blood",
+              "hex": "#8A1C1C",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silkwater",
+              "hex": "#2E8B6E",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "Tri-colour silk with transitions ~every 30 cm: Firestorm (gold/purple/red), Supernova (blue/yellow/red), Twilight (purple/black/blue), Dragon's Blood (black/red/silver), Silkwater (green/red/blue). Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        },
+        {
+          "type": "PLAsteel",
+          "fullName": "PLAsteel",
+          "colors": [
+            {
+              "name": "Gold",
+              "hex": "#D4AF37",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silver",
+              "hex": "#C0C0C0",
+              "hexEstimated": true
+            },
+            {
+              "name": "Bronze",
+              "hex": "#8C5A3C",
+              "hexEstimated": true
+            },
+            {
+              "name": "Copper",
+              "hex": "#B87333",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "Proprietary metallic-look PLA. Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        },
+        {
+          "type": "Rainbow Rapid",
+          "fullName": "PLA Rainbow Rapid",
+          "colors": [],
+          "notes": "Rapid colour-change (every 5–8 m) silk and matte-pastel versions; colourway names not found. Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        },
+        {
+          "type": "MultiColour",
+          "fullName": "MultiColour PLA",
+          "colors": [],
+          "notes": "Dual/trio colour-transition spools; colourway names not found. Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        },
+        {
+          "type": "Marble",
+          "fullName": "PLA+Marble",
+          "colors": [],
+          "notes": "Colour names not found (a review mentions light speckled grey). Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        },
+        {
+          "type": "Wood",
+          "fullName": "Wood Filament",
+          "colors": [],
+          "notes": "Colour names not found. Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        }
+      ]
+    },
+    {
+      "material": "PETG",
+      "types": [
+        {
+          "type": "PETG",
+          "fullName": "PETG",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#111111",
+              "hexEstimated": true
+            },
+            {
+              "name": "Red",
+              "hex": "#D22B2B",
+              "hexEstimated": true
+            },
+            {
+              "name": "White",
+              "hex": "#F5F5F5",
+              "hexEstimated": true
+            },
+            {
+              "name": "Transparent",
+              "hex": "#E8F0F2",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "Site says 6 colours; only these 4 verified (via 3dfilamentprofiles.com community database). Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        }
+      ]
+    },
+    {
+      "material": "ABS",
+      "types": [
+        {
+          "type": "ABS",
+          "fullName": "ABS",
+          "colors": [
+            {
+              "name": "Transparent Yellow",
+              "hex": "#F5D90A",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "Site says 'Available in 25 colours' (1kg and 3kg) but names could not be retrieved; only Transparent Yellow verified (community database). Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        }
+      ]
+    },
+    {
+      "material": "TPU",
+      "types": [
+        {
+          "type": "Hyper Speed",
+          "fullName": "TPU Hyper Speed",
+          "colors": [],
+          "notes": "Listed from $49.95; colours not found. A standard TPU 1.75mm 1kg also listed. Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        }
+      ]
+    },
+    {
+      "material": "Nylon",
+      "types": [
+        {
+          "type": "Nylon",
+          "fullName": "Nylon",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#111111",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "Only a 'Nylon Black' page found. Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        },
+        {
+          "type": "Nylon CF",
+          "fullName": "Nylon Carbon Fibre",
+          "colors": [],
+          "notes": "Listed under specialty filaments; colours not found. Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        }
+      ]
+    },
+    {
+      "material": "HIPS",
+      "types": [
+        {
+          "type": "HIPS",
+          "fullName": "HIPS",
+          "colors": [],
+          "notes": "Listed; colours not found. Colour names gathered from search-engine snapshots of the listed product pages (direct page fetch was blocked in this environment); verify against the live page."
+        }
+      ]
+    }
+  ]
+}

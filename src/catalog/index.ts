@@ -1,5 +1,4 @@
 import data from './catalog.json'
-import { OTHER_BRANDS } from './brands'
 import type { Item } from '../types'
 
 export const BAMBU = 'Bambu Lab'
@@ -111,14 +110,6 @@ const presets: Catalog = (() => {
   for (const r of data as Row[])
     for (const c of r.colors)
       put(cat, r.b, r.m, r.t, r.n, { name: c.c, hex: c.h, hex2: c.h2, code: c.code, variants: c.v, materialId: c.id, estimated: !!c.est })
-  // Brands without researched data use the generic preset lists.
-  for (const [brand, types] of Object.entries(OTHER_BRANDS)) {
-    if ([...cat.keys()].some((b) => k(b) === k(brand))) continue
-    for (const [full, colors] of Object.entries(types)) {
-      const m = guessMaterial(full)
-      for (const col of colors) put(cat, brand, m, shortType(full, m), full, { ...col, estimated: true })
-    }
-  }
   return cat
 })()
 
