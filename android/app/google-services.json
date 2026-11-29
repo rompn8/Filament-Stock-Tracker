@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "82518837946",
+    "project_id": "filament-stock-458b0",
+    "storage_bucket": "filament-stock-458b0.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:82518837946:android:78c6436beb831fa2245083",
+        "android_client_info": {
+          "package_name": "au.peppercase.filament"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "82518837946-60m6qlq9oj2ip4sbcgt6ps4204mef05c.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyB0ylzbqhUasTJqZjwjQ0xl8iSgyOhMFaM"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "82518837946-60m6qlq9oj2ip4sbcgt6ps4204mef05c.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
