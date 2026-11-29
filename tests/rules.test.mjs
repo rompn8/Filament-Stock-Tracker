@@ -61,3 +61,13 @@ test('only the owner manages members; anyone verified can create their own team'
   await assertFails(setDoc(doc(as(stranger), 'teams/t3'), { name: 'Sneaky', ownerUid: 'stranger', ownerEmail: 'stranger@x.test', memberEmails: ['stranger@x.test', 'owner@pepper.test'] }))
   await assertFails(setDoc(doc(as(impostor), 'teams/t4'), { name: 'x', ownerUid: 'imp', ownerEmail: 'partner@pepper.test', memberEmails: ['partner@pepper.test'] }))
 })
+
+test('team catalogue: members add colours, strangers cannot, junk rejected', async () => {
+  const entry = { brand: 'Siddament', material: 'TPU 85A', color: 'Ocean Blue', hex: '#2255AA', by: 'partner@pepper.test' }
+  await assertSucceeds(setDoc(doc(as(partner), 'teams/t1/catalog/x'), entry))
+  await assertSucceeds(getDocs(collection(as(owner), 'teams/t1/catalog')))
+  await assertFails(setDoc(doc(as(stranger), 'teams/t1/catalog/y'), entry))
+  await assertFails(getDocs(collection(as(stranger), 'teams/t1/catalog')))
+  await assertFails(setDoc(doc(as(partner), 'teams/t1/catalog/z'), { ...entry, hex: 'blue' }))
+  await assertFails(setDoc(doc(as(partner), 'teams/t1/catalog/z'), { ...entry, color: '' }))
+})

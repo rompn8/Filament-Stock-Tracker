@@ -20,6 +20,7 @@ import {
 import { auth, db } from './firebase'
 import type { Item, LogEntry, LogSource, Pool, Team } from './types'
 import { itemLabel } from './types'
+import type { CustomEntry } from './catalog'
 
 const lower = (s: string) => s.trim().toLowerCase()
 
@@ -193,4 +194,35 @@ export function useLog(teamId: string, max = 200) {
     )
   }, [teamId, max])
   return log
+}
+
+/* ---------- team catalogue (brands / types / colours you add yourselves) ---------- */
+
+export function useCustomCatalog(teamId: string) {
+  const [entries, setEntries] = useState<CustomEntry[]>([])
+  useEffect(
+    () =>
+      resilient((onError) =>
+        onSnapshot(
+          collection(db, 'teams', teamId, 'catalog'),
+          (snap) => setEntries(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<CustomEntry, 'id'>) }))),
+          onError,
+        ),
+      ),
+    [teamId],
+  )
+  return entries
+}
+
+export function addCatalogEntry(teamId: string, who: string, e: Omit<CustomEntry, 'id'>) {
+  const slug = (s: string) => lower(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  const id = [slug(e.brand), slug(e.material), slug(e.color)].join('__')
+  void setDoc(doc(db, 'teams', teamId, 'catalog', id), {
+    brand: e.brand.trim(),
+    material: e.material.trim(),
+    color: e.color.trim(),
+    hex: e.hex,
+    by: who,
+    at: serverTimestamp(),
+  })
 }

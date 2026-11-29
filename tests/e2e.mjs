@@ -45,21 +45,31 @@ await A.getByText('Start a new inventory').waitFor(); log('owner verified → te
 await A.getByRole('button', { name: 'Create inventory' }).click()
 await A.getByText('No filament yet.').waitFor(); log('team created, empty stock')
 
-async function add(page, { pool, brand, material, color, hex, qty }) {
-  await page.getByRole('button', { name: '+ Add' }).click()
+/** Uses the Brand > Type > Colour picker. */
+async function add(page, { pool, brand = 'Bambu Lab', material = 'PLA Basic', color, qty, remove = false, newColor }) {
+  await page.getByRole('button', { name: /Add \/ Remove/ }).click()
   const s = page.getByRole('dialog')
-  if (pool === 'personal') await s.getByRole('button', { name: 'Personal' }).click()
-  if (brand) await s.getByLabel('Brand').fill(brand)
-  if (material) await s.getByLabel('Type').fill(material)
-  await s.getByLabel('Colour name').fill(color)
-  await s.locator('input[type=color]').fill(hex)
+  await s.locator('.pick-list button', { hasText: brand }).first().click()
+  await s.locator('.pick-list button').filter({ has: page.locator('.pick-title', { hasText: new RegExp('^' + material.replace(/[+]/g, '\\+') + '$') }) }).first().click()
+  if (newColor) {
+    await s.getByRole('button', { name: /New colour/ }).click()
+    await s.getByLabel('Colour name').fill(color)
+    await s.locator('input[type=color]').fill(newColor)
+    await s.getByRole('button', { name: 'Save colour' }).click()
+  } else {
+    await s.locator('.color-tile', { has: page.locator('.tile-name', { hasText: new RegExp('^' + color + '$') }) }).click()
+  }
+  if (pool === 'personal') await s.getByRole('radio', { name: 'Personal' }).click()
+  if (pool === 'business') await s.getByRole('radio', { name: 'Peppercase' }).click()
   for (let i = 1; i < qty; i++) await s.getByRole('button', { name: 'One more' }).click()
-  await s.getByRole('button', { name: /^Add \d/ }).click()
+  await s.getByRole('button', { name: remove ? /Remove/ : /＋ Add/ }).click()
+  await page.locator('.toast').waitFor()
 }
-await add(A, { color: 'Jade White', hex: '#ffffff', qty: 3 })
-await add(A, { color: 'Black', hex: '#000000', qty: 2 })
-await add(A, { color: 'Jade White', hex: '#ffffff', qty: 1 }) // merges → 4
-await add(A, { pool: 'personal', brand: 'Polymaker', material: 'PolyTerra PLA', color: 'Forest Green', hex: '#2e6b3a', qty: 1 })
+await add(A, { color: 'Jade White', qty: 3 })
+await add(A, { color: 'Black', qty: 2 })
+await add(A, { color: 'Jade White', qty: 1 }) // merges → 4
+await add(A, { pool: 'personal', brand: 'Siddament', material: 'TPU 85A', color: 'Forest Green', newColor: '#2e6b3a', qty: 1 })
+await A.screenshot({ path: `${SHOTS}/2b-toast.png` })
 const row = (page, color) => page.locator('.items li', { hasText: color })
 await row(A, 'Jade White').locator('.qty').filter({ hasText: '4' }).waitFor()
 log('adding same filament twice merges: Jade White = 4')
@@ -90,7 +100,7 @@ await C.getByText('Start a new inventory').waitFor(); log('stranger cannot see P
 
 // filters + search + detail sheet
 await A.getByRole('tab', { name: 'Personal' }).click()
-await A.getByText('Forest Green').waitFor()
+await A.locator('.items').getByText('Forest Green').waitFor()
 if (await row(A, 'Jade White').count()) throw new Error('filter failed')
 await A.getByRole('tab', { name: 'All' }).click()
 await A.getByPlaceholder(/Search/).fill('black'); await A.waitForTimeout(200)
@@ -106,13 +116,65 @@ await A.locator('.log li').nth(5).waitFor()
 log('history entries:', await A.locator('.log li').count(), '| latest by:', (await A.locator('.log li').first().textContent()).slice(0, 60))
 await A.screenshot({ path: `${SHOTS}/5-history.png` })
 
+// ---- stage 2: picker ----
+{
+  await A.getByRole('button', { name: 'Stock' }).click()
+  const s = A.getByRole('dialog')
+  // brand step with recents + screenshots of each step
+  await A.getByRole('button', { name: /Add \/ Remove/ }).click()
+  await s.locator('.chip', { hasText: 'Bambu · PLA Basic' }).waitFor(); log('recent picks shown')
+  await A.screenshot({ path: `${SHOTS}/6-brand.png` })
+  await s.locator('.pick-list button', { hasText: 'Bambu Lab' }).click()
+  await A.screenshot({ path: `${SHOTS}/7-type.png` })
+  await s.locator('.pick-list button', { hasText: /^PLA Basic/ }).first().click()
+  const tiles = await s.locator('.color-tile').count(); log('Bambu PLA Basic colours in menu:', tiles - 1)
+  await s.locator('.color-tile', { hasText: 'Jade White' }).locator('.badge').waitFor(); log('in-stock badge on Jade White')
+  await A.screenshot({ path: `${SHOTS}/8-colours.png` })
+  await s.locator('.color-tile', { hasText: 'Jade White' }).click()
+  await s.getByText('Product code 10100').waitFor(); log('Bambu product code shown')
+  await s.getByRole('button', { name: 'One more' }).click()
+  await A.screenshot({ path: `${SHOTS}/9-confirm.png` })
+  await s.getByRole('button', { name: /Remove 2/ }).click()
+  await A.locator('.toast', { hasText: 'Removed 2' }).waitFor()
+  await row(A, 'Jade White').locator('.qty').filter({ hasText: /^1$/ }).waitFor(); log('remove via menus: Jade White 3 → 1')
+
+  // search a colour across all brands
+  await A.getByRole('button', { name: /Add \/ Remove/ }).click()
+  await s.getByPlaceholder(/Search brand or colour/).fill('jade white')
+  await s.locator('.pick-list button', { hasText: 'Bambu Lab PLA Basic' }).first().click()
+  await s.getByRole('button', { name: /＋ Add 1/ }).waitFor(); log('colour search jumps straight to Jade White')
+  // back navigation
+  await s.getByRole('button', { name: 'Back' }).click()
+  await s.getByPlaceholder(/Search brand or colour/).waitFor(); log('back button works')
+  await s.getByRole('button', { name: 'Cancel' }).click()
+
+  // remove disabled when none in that pool
+  await add(A, { color: 'Cyan', qty: 1 })
+  await A.getByRole('button', { name: /Add \/ Remove/ }).click()
+  await s.locator('.pick-list button', { hasText: 'Bambu Lab' }).click()
+  await s.locator('.pick-list button', { hasText: /^PLA Basic/ }).first().click()
+  await s.locator('.color-tile', { hasText: 'Cyan' }).click()
+  await s.getByRole('radio', { name: 'Personal' }).click()
+  if (!(await s.getByRole('button', { name: /Remove/ }).isDisabled())) throw new Error('remove should be disabled')
+  log('remove disabled when none in that stock')
+  await s.getByRole('button', { name: 'Cancel' }).click()
+
+  // partner sees the custom colour Scott added
+  await B.getByRole('button', { name: /Add \/ Remove/ }).click()
+  const sb = B.getByRole('dialog')
+  await sb.locator('.pick-list button', { hasText: 'Siddament' }).click()
+  await sb.locator('.pick-list button', { hasText: /^TPU 85A/ }).click()
+  await sb.locator('.color-tile', { hasText: 'Forest Green' }).waitFor(); log('custom colour shared with partner')
+  await sb.getByRole('button', { name: 'Cancel' }).click()
+}
+
 // offline: change while offline, then reconnect and confirm partner receives it
 await A.getByRole('button', { name: 'Stock' }).click()
 await A.context().setOffline(true)
 await row(A, 'Black').getByRole('button', { name: 'Add one Black' }).click()
 await row(A, 'Black').locator('.qty').filter({ hasText: '2' }).waitFor(); log('works offline (local update)')
 await A.context().setOffline(false)
-await row(B, 'Black').locator('.qty').filter({ hasText: '2' }).waitFor({ timeout: 20000 }); log('offline change synced after reconnect')
+await row(B, 'Black').locator('.qty').filter({ hasText: /^2$/ }).waitFor({ timeout: 20000 }); log('offline change synced after reconnect')
 
 // sign out / back in persists
 await A.reload(); await row(A, 'Black').waitFor(); log('stays signed in after reload')

@@ -7,8 +7,8 @@ Android (Samsung) phone, with a desktop version planned.
 
 | Stage | What | Status |
 |---|---|---|
-| 1 | Inventory database + login (shared team, history, offline) | **Ready to test** |
-| 2 | Manual add/remove with Brand → Type → Colour menus (Bambu Lab + common brands preloaded) | Next |
+| 1 | Inventory database + login (shared team, history, offline) | Done ✅ |
+| 2 | Manual add/remove with Brand → Type → Colour menus (Bambu Lab + common brands preloaded) | **Ready to test** |
 | 3 | Bambu Lab RFID scanning (Android app) | |
 | 4 | Minimum stock levels + "need to order" alerts (import from the Peppercase spreadsheet) | |
 | 5 | Desktop version (Windows) | |
@@ -26,6 +26,18 @@ Each stage is tested on the phone before the next one starts.
 - Works offline (e.g. in a workshop with poor signal) and syncs when back online.
 - Installable to the phone home screen (Chrome menu → *Add to Home screen* / *Install app*).
 - Security rules: only signed-in, email-verified team members can read or change the stock; history is append-only.
+
+## What stage 2 adds
+
+- **Add / Remove** button opens Brand → Type → Colour menus, then an Add or Remove screen with Peppercase/Personal and a quantity.
+- Bambu Lab: 38 types and 291 colours with swatches and product codes (generated from tag data, also used for RFID in stage 3).
+- 14 other common brands (Siddament, eSUN, Polymaker, Elegoo, Sunlu, Creality, Anycubic, 3D Fillies, Jayo, Overture,
+  Prusament, Kingroon, Flashforge, Hatchbox) with typical types and a generic set of common colours.
+- **New brand / type / colour** anywhere in the menus; saved for the whole team.
+- Search a colour by name or Bambu code from the first screen (e.g. "jade white" or "10100").
+- Recent brand + type shortcuts, "in stock" badges on colours, and a confirmation message after each change.
+
+Rebuild the Bambu list from the tag library with `tools/build_bambu_catalog.py` then `tools/finalize_bambu_catalog.py`.
 
 ## One-time setup (≈10 minutes)
 

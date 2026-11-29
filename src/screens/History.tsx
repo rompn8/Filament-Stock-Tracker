@@ -1,6 +1,6 @@
 import { useLog } from '../data'
 import { POOL_LABEL } from '../types'
-import { Swatch } from './Stock'
+import { Swatch } from '../components'
 
 const fmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })
 

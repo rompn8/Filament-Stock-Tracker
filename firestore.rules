@@ -39,6 +39,16 @@ service cloud.firestore {
         allow delete: if isMember(teamId);
       }
 
+      // Brands / types / colours the team adds to the pick lists.
+      match /catalog/{entryId} {
+        allow read, delete: if isMember(teamId);
+        allow create, update: if isMember(teamId)
+          && request.resource.data.brand is string && request.resource.data.brand.size() > 0 && request.resource.data.brand.size() <= 60
+          && request.resource.data.material is string && request.resource.data.material.size() > 0 && request.resource.data.material.size() <= 60
+          && request.resource.data.color is string && request.resource.data.color.size() > 0 && request.resource.data.color.size() <= 60
+          && request.resource.data.hex is string && request.resource.data.hex.matches('^#[0-9A-Fa-f]{6}$');
+      }
+
       // History is append-only.
       match /log/{entryId} {
         allow read: if isMember(teamId);
