@@ -71,3 +71,14 @@ test('team catalogue: members add colours, strangers cannot, junk rejected', asy
   await assertFails(setDoc(doc(as(partner), 'teams/t1/catalog/z'), { ...entry, hex: 'blue' }))
   await assertFails(setDoc(doc(as(partner), 'teams/t1/catalog/z'), { ...entry, color: '' }))
 })
+
+test('RFID spool records and tag corrections: members only, validated', async () => {
+  const spool = { itemId: 'business__bambu-lab__pla-basic__jade-white', pool: 'business', label: 'PLA Basic Jade White', status: 'in', by: 'partner@pepper.test' }
+  await assertSucceeds(setDoc(doc(as(partner), 'teams/t1/spools/D5FFF405C1BE4713'), spool))
+  await assertSucceeds(updateDoc(doc(as(owner), 'teams/t1/spools/D5FFF405C1BE4713'), { status: 'out' }))
+  await assertFails(setDoc(doc(as(partner), 'teams/t1/spools/x'), { ...spool, status: 'lost' }))
+  await assertFails(setDoc(doc(as(stranger), 'teams/t1/spools/y'), spool))
+  await assertFails(getDoc(doc(as(stranger), 'teams/t1/spools/D5FFF405C1BE4713')))
+  await assertSucceeds(setDoc(doc(as(partner), 'teams/t1/tagFixes/A00-A0_FF6A13'), { full: 'PLA Basic', color: 'Pink' }))
+  await assertFails(setDoc(doc(as(stranger), 'teams/t1/tagFixes/A00-A0_FF6A13'), { full: 'PLA Basic', color: 'Pink' }))
+})

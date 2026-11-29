@@ -7,10 +7,13 @@ import {
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
-  signOut,
   type User,
 } from 'firebase/auth'
 import { auth } from '../firebase'
+import { signOutEverywhere } from '../native/signout'
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication'
+import { signInWithCredential } from 'firebase/auth'
+import { isNativeApp } from '../native/nfc'
 
 const friendly = (e: unknown) => {
   const code = (e as { code?: string })?.code ?? ''
@@ -59,6 +62,19 @@ export function AuthScreen() {
 
   async function google() {
     setError(null)
+    if (isNativeApp) {
+      // Google blocks its sign-in page inside apps, so use Android's own Google sign-in and hand the result to Firebase.
+      try {
+        const r = await FirebaseAuthentication.signInWithGoogle()
+        const idToken = r.credential?.idToken
+        if (!idToken) throw new Error('Google sign-in was cancelled.')
+        await signInWithCredential(auth, GoogleAuthProvider.credential(idToken))
+      } catch (err) {
+        const msg = (err as Error).message ?? ''
+        if (!/cancel/i.test(msg)) setError(friendly(err))
+      }
+      return
+    }
     const provider = new GoogleAuthProvider()
     provider.setCustomParameters({ prompt: 'select_account' })
     try {
@@ -158,7 +174,7 @@ export function VerifyEmailScreen({ user }: { user: User }) {
         {msg && <p className="muted">{msg}</p>}
         <button className="btn primary" onClick={check} disabled={busy}>I’ve verified my email</button>
         <button className="btn" onClick={resend}>Resend email</button>
-        <button className="link" onClick={() => signOut(auth)}>Use a different account</button>
+        <button className="link" onClick={() => void signOutEverywhere()}>Use a different account</button>
       </div>
     </div>
   )

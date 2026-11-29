@@ -13,6 +13,8 @@ export interface CatColor {
   variants?: string[]
   /** Bambu RFID material id, e.g. GFA00 */
   materialId?: string
+  /** Older Bambu colour that is no longer in Bambu's current list (kept so old spools are still recognised) */
+  retired?: boolean
   /** Swatch colour is an estimate from the name */
   estimated?: boolean
   /** Added by your team rather than preloaded */
@@ -44,7 +46,7 @@ interface Row {
   m: string
   t: string
   n: string
-  colors: { c: string; h: string; h2?: string; code?: string; v?: string[]; id?: string; est?: number }[]
+  colors: { c: string; h: string; h2?: string; code?: string; v?: string[]; id?: string; est?: number; old?: number }[]
 }
 
 const k = (s: string) => s.trim().toLowerCase()
@@ -109,7 +111,7 @@ const presets: Catalog = (() => {
   const cat: Catalog = new Map()
   for (const r of data as Row[])
     for (const c of r.colors)
-      put(cat, r.b, r.m, r.t, r.n, { name: c.c, hex: c.h, hex2: c.h2, code: c.code, variants: c.v, materialId: c.id, estimated: !!c.est })
+      put(cat, r.b, r.m, r.t, r.n, { name: c.c, hex: c.h, hex2: c.h2, code: c.code, variants: c.v, materialId: c.id, estimated: !!c.est, retired: !!c.old })
   return cat
 })()
 

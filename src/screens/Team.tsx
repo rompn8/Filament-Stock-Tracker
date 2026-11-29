@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react'
-import { signOut, type User } from 'firebase/auth'
-import { auth } from '../firebase'
+import type { User } from 'firebase/auth'
+import { signOutEverywhere } from '../native/signout'
 import { addMember, createTeam, removeMember, renameTeam } from '../data'
 import type { Team } from '../types'
 
@@ -40,7 +40,7 @@ export function TeamSetupScreen({ user }: { user: User }) {
         <p className="muted">
           Ask the owner to add <b>{user.email}</b> under <i>Team</i> in their app. It will appear here automatically.
         </p>
-        <button className="link" onClick={() => signOut(auth)}>Sign out</button>
+        <button className="link" onClick={() => void signOutEverywhere()}>Sign out</button>
       </div>
     </div>
   )
@@ -106,9 +106,9 @@ export function TeamScreen({ user, team }: { user: User; team: Team }) {
       <section className="card form">
         <h2>Account</h2>
         <p>Signed in as <b>{user.email}</b></p>
-        <button className="btn" onClick={() => signOut(auth)}>Sign out</button>
+        <button className="btn" onClick={() => void signOutEverywhere()}>Sign out</button>
       </section>
-      <p className="muted small center">Peppercase Filament · stage 2 preview · menus v2</p>
+      <p className="muted small center">Peppercase Filament · stage 3 preview</p>
     </div>
   )
 }

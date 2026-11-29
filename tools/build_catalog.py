@@ -61,7 +61,7 @@ def bambu_label(full, group):
 official = json.load(open(args.bambu_codes))["data"]
 raw = json.load(open(args.bambu_raw))
 RAW_ALIASES = {"Blue Grey": "Blue Gray", "Translucent Clear": "Clear"}
-RAW_MAT = {"PETG CF": "PETG-CF", "Support for PA-PET": "Support for PA/PET", "Support for PLA-PETG": "Support for PLA/PETG"}
+RAW_MAT = {"PETG CF": "PETG-CF", "Support for PA-PET": "Support for PA/PET", "Support for PLA-PETG": "Support for PLA/PETG", "Support for PLA (New Version)": "Support for PLA", "Support for PLA/PETG": "Support for PLA/PETG", "Support for PA/PET": "Support for PA/PET"}
 lib_variants = {}
 for r in raw:
     mat = RAW_MAT.get(r["material"], r["material"])
@@ -86,6 +86,31 @@ for x in official:
     e = btypes.setdefault(t, {"b": "Bambu Lab", "m": g, "t": bambu_label(t, g), "n": t, "colors": []})
     if not any(c["c"].lower() == name.lower() for c in e["colors"]):
         e["colors"].append(col)
+# Older colours seen on real tags but no longer in Bambu's list: keep them so old spools are still recognised.
+norm_c = lambda n: re.sub(r"[^a-z0-9]", "", n.lower().replace("grey", "gray"))
+seen_ids = {}
+for e in btypes.values():
+    for c in e["colors"]:
+        seen_ids.setdefault(e["n"], c["id"])
+for r in raw:
+    if not r["hex"] or not r["variants"]:
+        continue
+    t = RAW_MAT.get(r["material"], r["material"])
+    name = RAW_ALIASES.get(r["color"], r["color"])
+    e = btypes.get(t)
+    if e is None:
+        g = bambu_group(t)
+        e = btypes[t] = {"b": "Bambu Lab", "m": g, "t": bambu_label(t, g), "n": t, "colors": []}
+    if any(norm_c(c["c"]) == norm_c(name) for c in e["colors"]):
+        continue
+    col = {"c": name, "h": "#" + r["hex"].upper()}
+    if r.get("hex2"): col["h2"] = "#" + r["hex2"].upper()
+    if r.get("code"): col["code"] = r["code"]
+    col["v"] = sorted(r["variants"])
+    col["id"] = r["materialId"] or seen_ids.get(t, "")
+    col["old"] = 1
+    e["colors"].append(col)
+
 for t in sorted(btypes, key=lambda t: (GROUP_ORDER.index(btypes[t]["m"]), TYPE_ORDER.index(t) if t in TYPE_ORDER else 999, t)):
     btypes[t]["colors"].sort(key=lambda c: c["c"])
     out.append(btypes[t])

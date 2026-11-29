@@ -9,6 +9,8 @@ export default defineConfig({
     react(),
     VitePWA({
       registerType: 'autoUpdate',
+      // Registered from main.tsx, and only on the web (the Android app ships its files inside the APK).
+      injectRegister: null,
       includeAssets: ['favicon.svg', 'icon-192.png'],
       manifest: {
         name: 'Peppercase Filament',

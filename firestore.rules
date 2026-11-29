@@ -49,6 +49,23 @@ service cloud.firestore {
           && request.resource.data.hex is string && request.resource.data.hex.matches('^#[0-9A-Fa-f]{6}$');
       }
 
+      // Physical spools seen by the RFID scanner (id = the spool's tray UID).
+      match /spools/{spoolId} {
+        allow read, delete: if isMember(teamId);
+        allow create, update: if isMember(teamId)
+          && request.resource.data.status in ['in', 'out']
+          && request.resource.data.pool in ['business', 'personal']
+          && request.resource.data.itemId is string && request.resource.data.itemId.size() <= 200;
+      }
+
+      // Team corrections for tags the app recognised wrongly.
+      match /tagFixes/{fixId} {
+        allow read, delete: if isMember(teamId);
+        allow create, update: if isMember(teamId)
+          && request.resource.data.full is string && request.resource.data.full.size() <= 60
+          && request.resource.data.color is string && request.resource.data.color.size() <= 60;
+      }
+
       // History is append-only.
       match /log/{entryId} {
         allow read: if isMember(teamId);

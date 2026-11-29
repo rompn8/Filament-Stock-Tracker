@@ -1,0 +1,53 @@
+# Builds the Android app (APK) on every push to main.
+# When android/app/google-services.json is present, the APK is published as the "android" release:
+#   https://github.com/<owner>/<repo>/releases/download/android/peppercase-filament.apk
+name: Build Android app
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: android
+  cancel-in-progress: true
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: gradle
+      - run: npm ci
+      - run: npm run build
+      - run: npx cap sync android
+      - name: Build APK
+        working-directory: android
+        run: |
+          set -o pipefail
+          ./gradlew assembleRelease --no-daemon --console=plain 2>&1 | tee build.log
+      - name: Show build errors
+        if: failure()
+        run: |
+          grep -E "error:|e: |warning: \[|What went wrong|Could not|FAILED|Execution failed|> " android/build.log | head -40 | while IFS= read -r l; do echo "::error::$l"; done
+      - name: Publish APK
+        if: hashFiles('android/app/google-services.json') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk peppercase-filament.apk
+          gh release delete android --yes --cleanup-tag || true
+          gh release create android peppercase-filament.apk \
+            --title "Peppercase Filament – Android app" \
+            --notes "Build ${{ github.run_number }} ($(git log -1 --format=%s)). Install: open this link on the phone, tap the .apk, allow installing from your browser." \
+            --latest
+      - name: Not published yet
+        if: hashFiles('android/app/google-services.json') == ''
+        run: echo "::warning::APK built but not published – add android/app/google-services.json from Firebase first."

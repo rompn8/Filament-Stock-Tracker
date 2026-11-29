@@ -179,6 +179,7 @@ export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone, 
                     <Swatch hex={c.hex} hex2={c.hex2} size={44} />
                     <span className="tile-name">{c.name}</span>
                     {c.code && <span className="muted tiny">{c.code}</span>}
+                    {c.retired && <span className="retired">older colour</span>}
                     {n > 0 && <span className="badge">{n} in stock</span>}
                   </button>
                 )

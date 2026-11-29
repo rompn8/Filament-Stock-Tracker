@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import { useCallback, type ReactNode } from 'react'
+import { useBackButton } from './native/back'
 
 export function Swatch({ hex, hex2, size = 28 }: { hex: string | null; hex2?: string | null; size?: number }) {
   const bg = hex && hex2 ? `linear-gradient(135deg, ${hex} 50%, ${hex2} 50%)` : (hex ?? undefined)
@@ -6,6 +7,8 @@ export function Swatch({ hex, hex2, size = 28 }: { hex: string | null; hex2?: st
 }
 
 export function Sheet({ title, onClose, onBack, children, tall, closeLabel }: { title: string; onClose: () => void; onBack?: () => void; children: ReactNode; tall?: boolean; closeLabel?: string }) {
+  // Android back button steps back inside the sheet, then closes it.
+  useBackButton(useCallback(() => (onBack ? onBack() : onClose()), [onBack, onClose]))
   return (
     <div className="sheet-backdrop" onClick={onClose}>
       <div className={'sheet' + (tall ? ' tall' : '')} role="dialog" aria-label={title} onClick={(e) => e.stopPropagation()}>

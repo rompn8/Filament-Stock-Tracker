@@ -8,8 +8,8 @@ Android (Samsung) phone, with a desktop version planned.
 | Stage | What | Status |
 |---|---|---|
 | 1 | Inventory database + login (shared team, history, offline) | Done ✅ |
-| 2 | Manual add/remove with Brand → Type → Colour menus (Bambu Lab + common brands preloaded) | **Ready to test** |
-| 3 | Bambu Lab RFID scanning (Android app) | |
+| 2 | Manual add/remove with Brand → Material → Type → Colour menus | Done ✅ |
+| 3 | Bambu Lab RFID scanning (Android app) | **Ready to test** |
 | 4 | Minimum stock levels + "need to order" alerts (import from the Peppercase spreadsheet) | |
 | 5 | Desktop version (Windows) | |
 
@@ -39,6 +39,26 @@ Each stage is tested on the phone before the next one starts.
 - Recent brand + type shortcuts, "in stock" badges on colours, and a confirmation message after each change.
 
 Rebuild the menus with `tools/build_catalog.py` (sources and usage are in its header).
+
+## What stage 3 adds (Android app)
+
+- The same app packaged for Android with [Capacitor](https://capacitorjs.com) (`android/`), plus a **Scan** tab.
+- Tap a Bambu Lab spool's tag: the app derives the tag's keys from its UID (HKDF-SHA256, per the
+  [Bambu Research Group](https://github.com/Bambu-Research-Group/RFID-Tag-Guide)), reads sectors 0–4 and decodes
+  material, colour code, colour, weight and the spool's unique tray UID (`android/.../BambuNfcPlugin.java`,
+  `src/native/bambuTag.ts`).
+- Matches 7,622 of 7,653 real tag dumps in the public library to the right colour (`npx tsx tests/tags.test.mts <library>`).
+- Each physical spool is remembered by its tray UID: a new spool defaults to **Add**, one already in stock to
+  **Remove (going into use)**. Scanning continues for the next spool.
+- "Wrong colour or type?" corrections are saved for the team and reused for that tag code.
+- Native Google sign-in in the app (Google blocks web sign-in inside apps).
+- GitHub Actions builds the APK on every push (`.github/workflows/android.yml`) and publishes it as the `android` release.
+
+The APK is signed with `android/app/peppercase.keystore` (committed on purpose so every build updates the installed app
+and the Google sign-in fingerprint stays the same). SHA-1: `EB:37:C5:AF:6C:7F:2A:A1:C0:AA:4B:E2:44:95:C7:C1:19:7F:F4:BA`.
+
+Test the scan flow in a browser: `npm run dev:emu`, open `http://localhost:5173/?fakenfc`, then
+`node tests/scan-e2e.mjs <library>` (feeds real tag dumps through a development-only fake reader).
 
 ## One-time setup (≈10 minutes)
 

@@ -19,6 +19,7 @@ import {
 } from 'firebase/firestore'
 import { auth, db } from './firebase'
 import type { Item, LogEntry, LogSource, Pool, Team } from './types'
+import type { Timestamp } from 'firebase/firestore'
 import { itemLabel } from './types'
 import type { CustomEntry } from './catalog'
 
@@ -226,4 +227,64 @@ export function addCatalogEntry(teamId: string, who: string, e: Omit<CustomEntry
     by: who,
     at: serverTimestamp(),
   })
+}
+
+/* ---------- RFID: individual spools (by Bambu tray UID) and colour corrections ---------- */
+
+export interface SpoolRecord {
+  id: string
+  itemId: string
+  pool: Pool
+  label: string
+  status: 'in' | 'out'
+  at?: Timestamp
+  by?: string
+}
+
+/** Live record of one physical spool (both of its tags share the same tray UID). */
+export function useSpool(teamId: string, trayUid: string | null) {
+  const [spool, setSpool] = useState<SpoolRecord | null | undefined>(undefined)
+  useEffect(() => {
+    setSpool(undefined)
+    if (!trayUid) return
+    return onSnapshot(
+      doc(db, 'teams', teamId, 'spools', trayUid),
+      (d) => setSpool(d.exists() ? ({ id: d.id, ...(d.data() as Omit<SpoolRecord, 'id'>) }) : null),
+      () => setSpool(null),
+    )
+  }, [teamId, trayUid])
+  return spool
+}
+
+export function recordSpool(teamId: string, who: string, trayUid: string, s: Omit<SpoolRecord, 'id' | 'at' | 'by'>) {
+  void setDoc(doc(db, 'teams', teamId, 'spools', trayUid), { ...s, at: serverTimestamp(), by: who })
+}
+
+export interface TagFix {
+  id: string
+  full: string
+  color: string
+}
+
+/** Team-wide corrections: "tags with this code and colour are actually X". */
+export function useTagFixes(teamId: string) {
+  const [fixes, setFixes] = useState<Record<string, TagFix>>({})
+  useEffect(
+    () =>
+      resilient((onError) =>
+        onSnapshot(
+          collection(db, 'teams', teamId, 'tagFixes'),
+          (snap) => setFixes(Object.fromEntries(snap.docs.map((d) => [d.id, { id: d.id, ...(d.data() as Omit<TagFix, 'id'>) }]))),
+          onError,
+        ),
+      ),
+    [teamId],
+  )
+  return fixes
+}
+
+export const tagFixKey = (variantId: string, colorHex: string) => `${variantId || 'none'}_${colorHex.replace('#', '')}`.replace(/[^A-Za-z0-9_-]/g, '-')
+
+export function saveTagFix(teamId: string, who: string, key: string, fix: Omit<TagFix, 'id'>) {
+  void setDoc(doc(db, 'teams', teamId, 'tagFixes', key), { ...fix, by: who, at: serverTimestamp() })
 }
