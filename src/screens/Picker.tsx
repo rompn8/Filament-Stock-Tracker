@@ -249,7 +249,7 @@ export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone }
           taken={(v) => types.some((t) => norm(t.label) === norm(v) || norm(t.full) === norm(fullTypeName(v, material)))}
           onSave={(v) => {
             setLine(null)
-            setNewLineName(norm(v) === 'standard' ? material : fullTypeName(v, material))
+            setNewLineName(fullTypeName(v, material))
             go('newColor')
           }}
         />

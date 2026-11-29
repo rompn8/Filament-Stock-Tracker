@@ -65,15 +65,19 @@ export function guessMaterial(name: string): string {
   return 'Other'
 }
 
-/** Submenu label for a product line: "Matte PLA" under PLA → "Matte"; "PLA+" stays "PLA+". */
+/** Submenu label for a product line: "Matte PLA" under PLA → "Matte"; "PLA" → "Standard"; keeps "PLA+", "PLA-CF". */
 export function shortType(full: string, material: string): string {
-  const re = new RegExp(`(^|\\s)${material.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(\\s|$)`, 'i')
-  const rest = full.replace(re, ' ').replace(/\s+/g, ' ').trim()
-  return rest && rest !== full ? rest : full
+  if (k(full) === k(material)) return 'Standard'
+  const m = material.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+  const rest = full.replace(new RegExp(`(^|[\\s-])${m}($|[\\s-])`, 'i'), ' ').replace(/\s+/g, ' ').replace(/^[\s-]+|[\s-]+$/g, '')
+  if (!rest) return 'Standard'
+  if (rest === full.trim() || rest.length <= 2 || ['CF', 'GF', 'HS', 'LW', 'ST', 'FR', '+', 'PRO'].includes(rest.toUpperCase())) return full
+  return rest
 }
 
 /** Full product name for a new line typed by the user: "85A" under TPU → "TPU 85A". */
 export function fullTypeName(label: string, material: string) {
+  if (k(label) === 'standard') return material
   return k(label).includes(k(material)) ? label.trim() : `${material} ${label.trim()}`
 }
 

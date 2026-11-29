@@ -30,14 +30,15 @@ Each stage is tested on the phone before the next one starts.
 ## What stage 2 adds
 
 - **Add / Remove** button opens Brand → Type → Colour menus, then an Add or Remove screen with Peppercase/Personal and a quantity.
-- Bambu Lab: 38 types and 291 colours with swatches and product codes (generated from tag data, also used for RFID in stage 3).
-- 14 other common brands (Siddament, eSUN, Polymaker, Elegoo, Sunlu, Creality, Anycubic, 3D Fillies, Jayo, Overture,
-  Prusament, Kingroon, Flashforge, Hatchbox) with typical types and a generic set of common colours.
+- Menus go **Brand → Material → Type → Colour** (e.g. Bambu Lab → PLA → Basic → Jade White).
+- Bambu Lab: 50 lines, 342 colours with product codes, from Bambu Studio's official list, grouped like the Bambu store.
+- 15 other brands with their real lines, colour names and swatches from the Open Filament Database, plus extra Siddament
+  colours from siddament.com.au (discontinued colours are left out).
 - **New brand / type / colour** anywhere in the menus; saved for the whole team.
 - Search a colour by name or Bambu code from the first screen (e.g. "jade white" or "10100").
 - Recent brand + type shortcuts, "in stock" badges on colours, and a confirmation message after each change.
 
-Rebuild the Bambu list from the tag library with `tools/build_bambu_catalog.py` then `tools/finalize_bambu_catalog.py`.
+Rebuild the menus with `tools/build_catalog.py` (sources and usage are in its header).
 
 ## One-time setup (≈10 minutes)
 
@@ -83,6 +84,9 @@ teams/{teamId}/log/{entryId}   itemId, label, pool, colorHex, delta, source (man
 
 ## Credits
 
+Filament ranges for brands other than Bambu Lab come from the
+[Open Filament Database](https://github.com/OpenFilamentCollective/open-filament-database) (MIT). Bambu Lab colours
+and product codes come from [Bambu Studio](https://github.com/bambulab/BambuStudio)'s filament colour list.
 Bambu Lab RFID tag format and key derivation (used from stage 3) are from the
 [Bambu Research Group RFID Tag Guide](https://github.com/Bambu-Research-Group/RFID-Tag-Guide); colour/variant
 reference data from [queengooborg/Bambu-Lab-RFID-Library](https://github.com/queengooborg/Bambu-Lab-RFID-Library).

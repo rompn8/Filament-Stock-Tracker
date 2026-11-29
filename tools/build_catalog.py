@@ -1,26 +1,43 @@
-"""Builds src/catalog/catalog.json (Brand > Material > Type > Colour).
+"""Builds src/catalog/catalog.json — the Brand > Material > Type > Colour menus.
 
-Sources:
-  - Bambu Lab: Bambu Studio's official colour list (resources/profiles/BBL/filament/filaments_color_codes.json in
-    github.com/bambulab/BambuStudio), plus extra RFID variant ids seen on real tags (raw output of
-    tools/build_bambu_catalog.py run on github.com/queengooborg/Bambu-Lab-RFID-Library).
-  - Other brands: research/<brand>.json files (see README) — optional; brands without a file fall back to
-    src/catalog/brands.ts at runtime.
+Sources
+  Bambu Lab  Bambu Studio's official colour list:
+             github.com/bambulab/BambuStudio  resources/profiles/BBL/filament/filaments_color_codes.json
+             plus extra RFID variant ids seen on real tags (raw output of tools/build_bambu_catalog.py run on
+             github.com/queengooborg/Bambu-Lab-RFID-Library).
+  Others     Open Filament Database (MIT): github.com/OpenFilamentCollective/open-filament-database  data/<brand>/
+  Extras     research/*.json — colours found on brand websites that the database lacks, and brands it doesn't
+             have (e.g. 3D Fillies). Shape: {brand, materials:[{material, types:[{type, fullName, colors:[{name, hex,
+             hexEstimated}]}]}]}
 
-Usage: python3 tools/build_catalog.py <filaments_color_codes.json> <bambu_raw.json> <research_dir|-> src/catalog/catalog.json
+Usage
+  python3 tools/build_catalog.py --bambu-codes filaments_color_codes.json --bambu-raw raw.json \
+      --ofd open-filament-database/data --research research_dir --out src/catalog/catalog.json
 """
-import json, os, re, sys
+import argparse, glob, json, os, re
+from collections import Counter
 
-codes_file, raw_file, research_dir, out_file = sys.argv[1:5]
+ap = argparse.ArgumentParser()
+ap.add_argument("--bambu-codes", required=True)
+ap.add_argument("--bambu-raw", required=True)
+ap.add_argument("--ofd")
+ap.add_argument("--research")
+ap.add_argument("--out", required=True)
+args = ap.parse_args()
 
-# ---------- Bambu Lab ----------
+HEX = re.compile(r"#[0-9A-F]{6}")
+out = []
+
+# ======================= Bambu Lab (official) =======================
 GROUP_ORDER = ["PLA", "PETG", "ASA/ABS", "TPU", "PC", "PA/PET", "PPS", "Support"]
-TYPE_ORDER = ["PLA Basic", "PLA Basic Gradient", "PLA Matte", "PLA Silk+", "PLA Tough+", "PLA Translucent", "PLA Pure", "PLA Palette", "PLA Lite",
-              "PLA Silk", "PLA Silk Multi-Color", "PLA Galaxy", "PLA Sparkle", "PLA Metal", "PLA Marble", "PLA Glow", "PLA Wood", "PLA Dynamic",
-              "PLA Tough", "PLA Aero", "PLA-CF", "PETG HF", "PETG Basic", "PETG Translucent", "PETG Matte", "PETG-CF",
-              "ABS", "ASA", "ABS-GF", "ASA Aero", "ASA-CF", "TPU for AMS", "TPU 95A HF", "TPU 95A", "TPU 90A", "TPU 85A",
-              "TPU 75A (2.85mm)", "PC", "PC FR", "PA6-CF", "PA6-GF", "PAHT-CF", "PPA-CF", "PET-CF", "PPS-CF",
-              "Support for PLA/PETG", "Support for PLA", "Support for PA/PET", "Support for ABS", "PVA"]
+TYPE_ORDER = ["PLA Basic", "PLA Basic Gradient", "PLA Matte", "PLA Silk+", "PLA Tough+", "PLA Translucent", "PLA Pure",
+              "PLA Palette", "PLA Lite", "PLA Silk", "PLA Silk Multi-Color", "PLA Galaxy", "PLA Sparkle", "PLA Metal",
+              "PLA Marble", "PLA Glow", "PLA Wood", "PLA Dynamic", "PLA Tough", "PLA Aero", "PLA-CF", "PETG HF",
+              "PETG Basic", "PETG Translucent", "PETG Matte", "PETG-CF", "ABS", "ASA", "ABS-GF", "ASA Aero", "ASA-CF",
+              "TPU for AMS", "TPU 95A HF", "TPU 95A", "TPU 90A", "TPU 85A", "TPU 75A (2.85mm)", "PC", "PC FR", "PA6-CF",
+              "PA6-GF", "PAHT-CF", "PPA-CF", "PET-CF", "PPS-CF", "Support for PLA/PETG", "Support for PLA",
+              "Support for PA/PET", "Support for ABS", "PVA"]
+
 
 def bambu_group(t):
     if t.startswith("PLA"): return "PLA"
@@ -32,23 +49,25 @@ def bambu_group(t):
     if t.startswith("PPS"): return "PPS"
     return "Support"
 
-def short_label(full, group):
-    """'PLA Basic' under PLA -> 'Basic'; keeps full names where stripping would read badly."""
+
+def bambu_label(full, group):
     if group in ("PLA", "PETG", "TPU") and full.startswith(group + " "):
         rest = full[len(group) + 1:]
         if rest and not rest[0].islower():
             return rest
     return full
 
-official = json.load(open(codes_file))["data"]
-raw = json.load(open(raw_file))
+
+official = json.load(open(args.bambu_codes))["data"]
+raw = json.load(open(args.bambu_raw))
 RAW_ALIASES = {"Blue Grey": "Blue Gray", "Translucent Clear": "Clear"}
+RAW_MAT = {"PETG CF": "PETG-CF", "Support for PA-PET": "Support for PA/PET", "Support for PLA-PETG": "Support for PLA/PETG"}
 lib_variants = {}
 for r in raw:
-    mat = {"PETG CF": "PETG-CF", "Support for PA-PET": "Support for PA/PET", "Support for PLA-PETG": "Support for PLA/PETG"}.get(r["material"], r["material"])
+    mat = RAW_MAT.get(r["material"], r["material"])
     lib_variants.setdefault((mat, RAW_ALIASES.get(r["color"], r["color"]).lower()), set()).update(r["variants"])
 
-types = {}
+btypes = {}
 for x in official:
     t = x["fila_type"]
     # Bambu's store sells these as their own lines; the slicer list files them under the base type.
@@ -63,37 +82,164 @@ for x in official:
     if x.get("fila_color_code"): col["code"] = x["fila_color_code"]
     col["v"] = sorted(variants)
     col["id"] = x["fila_id"]
-    entry = types.setdefault(t, {"b": "Bambu Lab", "m": bambu_group(t), "t": short_label(t, bambu_group(t)), "n": t, "colors": []})
-    if not any(c["c"].lower() == name.lower() for c in entry["colors"]):
-        entry["colors"].append(col)
+    g = bambu_group(t)
+    e = btypes.setdefault(t, {"b": "Bambu Lab", "m": g, "t": bambu_label(t, g), "n": t, "colors": []})
+    if not any(c["c"].lower() == name.lower() for c in e["colors"]):
+        e["colors"].append(col)
+for t in sorted(btypes, key=lambda t: (GROUP_ORDER.index(btypes[t]["m"]), TYPE_ORDER.index(t) if t in TYPE_ORDER else 999, t)):
+    btypes[t]["colors"].sort(key=lambda c: c["c"])
+    out.append(btypes[t])
 
-out = []
-for t in sorted(types, key=lambda t: (GROUP_ORDER.index(types[t]["m"]), TYPE_ORDER.index(t) if t in TYPE_ORDER else 999, t)):
-    e = types[t]
-    e["colors"].sort(key=lambda c: c["c"])
-    out.append(e)
+# ======================= Other brands =======================
+# Display name -> database folders (sub-brands merged) and a prefix for lines from sub-brand folders.
+BRANDS = [
+    ("Siddament", [("siddament", "")]),
+    ("eSUN", [("esun_3d", "")]),
+    ("Polymaker", [("polymaker", ""), ("panchroma", "Panchroma"), ("polylite", "PolyLite")]),
+    ("Elegoo", [("elegoo", "")]),
+    ("Sunlu", [("sunlu", "")]),
+    ("Creality", [("creality", "")]),
+    ("Anycubic", [("anycubic", "")]),
+    ("3D Fillies", []),
+    ("Jayo", [("jayo", "")]),
+    ("Overture", [("overture", "")]),
+    ("Prusament", [("prusament", "")]),
+    ("Kingroon", [("kingroon", "")]),
+    ("Flashforge", [("flashforge", "")]),
+    ("Hatchbox", [("hatchbox", "")]),
+    ("Protopasta", [("protopasta", "")]),
+    ("Ziro", [("ziro_3d", "")]),
+]
+MATERIAL_GROUP = {"PA6": "Nylon", "PA11": "Nylon", "PA12": "Nylon", "PPA": "Nylon", "TPE": "TPU", "PVA": "Support"}
+MATERIAL_ORDER = ["PLA", "PETG", "ABS", "ASA", "TPU", "PCTG", "PC", "Nylon", "PET", "CPE", "PVB", "PP", "PPS", "PEI",
+                  "PEEK", "PCL", "Support", "Other"]
+KEEP_FULL = {"CF", "GF", "HS", "LW", "ST", "FR", "+", "PRO"}
 
-# ---------- researched brands ----------
-if research_dir != "-" and os.path.isdir(research_dir):
-    for f in sorted(os.listdir(research_dir)):
-        if not f.endswith(".json"): continue
-        d = json.load(open(os.path.join(research_dir, f)))
-        for m in d.get("materials", []):
-            for t in m.get("types", []):
-                cols, seen = [], set()
-                for c in t.get("colors", []):
-                    n = c["name"].strip()
-                    if not n or n.lower() in seen: continue
-                    seen.add(n.lower())
-                    h = (c.get("hex") or "#888888").upper()
-                    if not re.fullmatch(r"#[0-9A-F]{6}", h): h = "#888888"
-                    col = {"c": n, "h": h}
-                    if c.get("hex2") and re.fullmatch(r"#[0-9A-Fa-f]{6}", c["hex2"]): col["h2"] = c["hex2"].upper()
-                    if c.get("hexEstimated"): col["est"] = 1
+
+def guess_material(name):
+    n = name.upper()
+    for pat, m in [(r"PETG", "PETG"), (r"PCTG", "PCTG"), (r"PLA", "PLA"), (r"ASA", "ASA"), (r"ABS", "ABS"),
+                   (r"TPU|TPE|\b\d{2}[AD]\b", "TPU"), (r"\bPC\b|PC-|^PCCF|^PC\s?CF", "PC"), (r"NYLON|\bPA\d*|PAHT|PPA", "Nylon"),
+                   (r"PVA|SUPPORT|BVOH", "Support"), (r"\bPET\b|PET-", "PET"), (r"\bPP\b|PP-", "PP")]:
+        if re.search(pat, n):
+            return m
+    return "Other"
+
+
+def label_for(full, material):
+    """'Matte PLA' under PLA -> 'Matte'; 'PLA' -> 'Standard'; keeps 'PLA+', 'PLA-CF'."""
+    if full.lower() == material.lower():
+        return "Standard"
+    m = re.escape(material)
+    rest = re.sub(rf"(^|[\s-]){m}($|[\s-])", " ", full, count=1, flags=re.I)
+    rest = re.sub(r"\s+", " ", rest).strip(" -")
+    if not rest or rest == full.strip():
+        return full if rest else "Standard"
+    if rest.upper() in KEEP_FULL or len(rest) <= 2:
+        return full
+    return rest
+
+
+def tidy_line(name, brand, prefix):
+    n = name.replace("™", "").replace("®", "").strip()
+    n = re.sub(r"\s+V\d$", "", n)                     # Siddament "PLA V2" -> "PLA"
+    for word in (brand, "ESUN", "eSUN", "Jayo", "Polymaker"):
+        n = re.sub(rf"^{re.escape(word)}\s+", "", n, flags=re.I)
+    if prefix and prefix.lower() not in n.lower():
+        n = f"{prefix} {n}"
+    return re.sub(r"\s+", " ", n).strip()
+
+
+def line_key(name):
+    return " ".join(sorted(re.sub(r"[^a-z0-9+]+", " ", name.lower()).split()))
+
+
+def color_hexes(v):
+    h = v.get("color_hex")
+    hs = h if isinstance(h, list) else [h]
+    hs = [x.upper() for x in hs if isinstance(x, str) and HEX.fullmatch(x.upper())]
+    return hs
+
+
+lines = {}  # (brand, material, key) -> {"names": Counter, "colors": {lower name: col}}
+dropped = Counter()
+
+
+def add_line(brand, material, name, cols):
+    k = (brand, material, line_key(name))
+    e = lines.setdefault(k, {"names": Counter(), "colors": {}})
+    e["names"][name] += max(1, len(cols))
+    for c in cols:
+        e["colors"].setdefault(c["c"].lower(), c)
+
+
+if args.ofd:
+    for brand, folders in BRANDS:
+        for folder, prefix in folders:
+            for f in glob.glob(os.path.join(args.ofd, folder, "*", "*", "filament.json")):
+                mat_dir = f.split(os.sep)[-3]
+                d = json.load(open(f))
+                cols = []
+                for vf in sorted(glob.glob(os.path.join(os.path.dirname(f), "*", "variant.json"))):
+                    v = json.load(open(vf))
+                    if v.get("discontinued"):
+                        dropped[brand] += 1
+                        continue
+                    hs = color_hexes(v)
+                    if not v.get("name") or not hs:
+                        continue
+                    col = {"c": v["name"].strip(), "h": hs[0]}
+                    if len(hs) > 1: col["h2"] = hs[1]
                     cols.append(col)
                 if cols:
-                    out.append({"b": d["brand"], "m": m["material"], "t": t["type"], "n": t.get("fullName") or t["type"], "colors": cols})
+                    add_line(brand, MATERIAL_GROUP.get(mat_dir, mat_dir), tidy_line(d["name"], brand, prefix), cols)
 
-json.dump(out, open(out_file, "w"), separators=(",", ":"), ensure_ascii=False)
-from collections import Counter
-print(len(out), "types;", sum(len(e["colors"]) for e in out), "colours;", dict(Counter(e["b"] for e in out)))
+# Website research: extra colours/lines, and brands the database doesn't have.
+if args.research and os.path.isdir(args.research):
+    for f in sorted(glob.glob(os.path.join(args.research, "*.json"))):
+        d = json.load(open(f))
+        brand = next((b for b, _ in BRANDS if b.lower() == d["brand"].lower()), d["brand"])
+        for m in d.get("materials", []):
+            for t in m.get("types", []):
+                full = tidy_line(t.get("fullName") or t["type"], brand, "")
+                material = MATERIAL_GROUP.get(m["material"], m["material"])
+                if material not in MATERIAL_ORDER or material in ("Carbon Filled", "Glass Filled"):
+                    material = guess_material(full)
+                cols = []
+                for c in t.get("colors", []):
+                    if c.get("discontinued") or not c.get("name"): continue
+                    h = (c.get("hex") or "").upper()
+                    name = re.sub(r"\s+(PLA|PETG)?\s*V\d$", "", c["name"].strip())
+                    col = {"c": name, "h": h if HEX.fullmatch(h) else "#888888"}
+                    if c.get("hexEstimated") or not HEX.fullmatch(h): col["est"] = 1
+                    cols.append(col)
+                if cols:
+                    # Attach to an existing line with the same name under any material, else create.
+                    existing = next((k for k in lines if k[0] == brand and k[2] == line_key(full)), None)
+                    add_line(brand, existing[1] if existing else material, full, cols)
+
+brand_order = [b for b, _ in BRANDS]
+for (brand, material, _), e in sorted(
+    lines.items(),
+    key=lambda kv: (
+        brand_order.index(kv[0][0]) if kv[0][0] in brand_order else 99,
+        kv[0][0],
+        MATERIAL_ORDER.index(kv[0][1]) if kv[0][1] in MATERIAL_ORDER else 98,
+        kv[0][1],
+        0 if kv[0][2] == line_key(kv[0][1]) else 1,   # the plain line first
+        -len(kv[1]["colors"]),
+    ),
+):
+    full = e["names"].most_common(1)[0][0]
+    cols = sorted(e["colors"].values(), key=lambda c: c["c"].lower())
+    out.append({"b": brand, "m": material, "t": label_for(full, material), "n": full, "colors": cols})
+
+json.dump(out, open(args.out, "w"), separators=(",", ":"), ensure_ascii=False)
+per = Counter()
+for e in out:
+    per[e["b"]] += len(e["colors"])
+print(f"{len(out)} lines, {sum(per.values())} colours")
+for b, n in per.items():
+    print(f"  {b}: {sum(1 for e in out if e['b'] == b)} lines, {n} colours")
+if dropped:
+    print("discontinued colours left out:", dict(dropped))

@@ -1,0 +1,2764 @@
+{
+  "brand": "Siddament",
+  "website": "https://siddament.com.au",
+  "retrievedAt": "2026-11-29",
+  "sources": [
+    "https://github.com/OpenFilamentCollective/open-filament-database/tree/main/data/siddament",
+    "https://simplyprint.io/filaments/siddament",
+    "https://siddament.com.au/pages/tri-dual",
+    "https://siddament.com.au/en-us/collections/sparkle",
+    "https://siddament.com.au/en-us/collections/matte-gradient",
+    "https://siddament.com.au/en-us/collections/fluro-pla",
+    "https://siddament.com.au/en-us/collections/tool-company-plas",
+    "https://siddament.com.au/collections/special-plas",
+    "https://siddament.com.au/en-us/collections/carbon-filled",
+    "https://siddament.com.au/en-us/collections/abs-gf",
+    "https://siddament.com.au/en-us/collections/petg-gf",
+    "https://siddament.com.au/en-us/products/pva-0-5kg",
+    "https://siddament.com.au/collections"
+  ],
+  "notes": "siddament.com / siddament.com.au (the real store domain is siddament.com.au) were blocked for both Bash and WebFetch in this sandbox, so products.json could not be read. Core lines come from the Open Filament Database (real swatch hex, hexEstimated=false); the rest come from search-engine snippets of siddament.com.au (hexEstimated=true). The site has ~1,200 products in total; this file covers far fewer colours, see each type's notes. All spools listed are 1.75 mm; no 2.85 mm-only lines were found. 'discontinued': true marks colours flagged discontinued in the database.",
+  "materials": [
+    {
+      "material": "PLA",
+      "types": [
+        {
+          "type": "Standard",
+          "fullName": "PLA",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#0A0C10",
+              "hexEstimated": false
+            },
+            {
+              "name": "Bright Teal",
+              "hex": "#00FEDE",
+              "hexEstimated": false
+            },
+            {
+              "name": "Bright Yellow",
+              "hex": "#EDFE00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cobalt Blue",
+              "hex": "#0179FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cool Blue",
+              "hex": "#01A3FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cool Green",
+              "hex": "#00FE74",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cyan Blue",
+              "hex": "#01C7FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Deep Blue",
+              "hex": "#0000FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Deep Violet",
+              "hex": "#9901FA",
+              "hexEstimated": false
+            },
+            {
+              "name": "Electric Cyan",
+              "hex": "#01E5FE",
+              "hexEstimated": false
+            },
+            {
+              "name": "Electric Green",
+              "hex": "#01FF01",
+              "hexEstimated": false
+            },
+            {
+              "name": "Fire Orange",
+              "hex": "#FE8401",
+              "hexEstimated": false
+            },
+            {
+              "name": "Golden Yellow",
+              "hex": "#FFDD00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#75787B",
+              "hexEstimated": false
+            },
+            {
+              "name": "Hot Red",
+              "hex": "#FE2B02",
+              "hexEstimated": false
+            },
+            {
+              "name": "Hot Violet",
+              "hex": "#FF01FE",
+              "hexEstimated": false
+            },
+            {
+              "name": "Hyper Lime Green",
+              "hex": "#9AFF00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Hyper Pink",
+              "hex": "#FE016D",
+              "hexEstimated": false
+            },
+            {
+              "name": "Ice Blue",
+              "hex": "#00F3F6",
+              "hexEstimated": false
+            },
+            {
+              "name": "Indigo Blue",
+              "hex": "#6001FE",
+              "hexEstimated": false
+            },
+            {
+              "name": "Inferno Red",
+              "hex": "#FF0006",
+              "hexEstimated": false
+            },
+            {
+              "name": "Neon Green",
+              "hex": "#5EFF00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Orange Fire Red",
+              "hex": "#FE5B00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure Violet",
+              "hex": "#FF00D3",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure Yellow",
+              "hex": "#FFFF00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Radiant Violet",
+              "hex": "#7C00FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Royal Blue",
+              "hex": "#004CFF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Shock Magenta",
+              "hex": "#FE00AF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Soft Green",
+              "hex": "#01FEB2",
+              "hexEstimated": false
+            },
+            {
+              "name": "Solar Orange",
+              "hex": "#FFB100",
+              "hexEstimated": false
+            },
+            {
+              "name": "Ultra Purple",
+              "hex": "#D200FE",
+              "hexEstimated": false
+            },
+            {
+              "name": "Vivid Magenta",
+              "hex": "#FE0194",
+              "hexEstimated": false
+            },
+            {
+              "name": "White",
+              "hex": "#D8DFE0",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). Only the 33 colours of the core PLA line are in the database; the site lists ~760 PLA products across all types, so further standard colours may exist."
+        },
+        {
+          "type": "PLA+",
+          "fullName": "PLA+",
+          "colors": [
+            {
+              "name": "Apricot",
+              "hex": "#E7B459",
+              "hexEstimated": false
+            },
+            {
+              "name": "Beige",
+              "hex": "#BA9E87",
+              "hexEstimated": false
+            },
+            {
+              "name": "Brown",
+              "hex": "#59351F",
+              "hexEstimated": false
+            },
+            {
+              "name": "Copper",
+              "hex": "#B0692A",
+              "hexEstimated": false
+            },
+            {
+              "name": "DeWhat Yellow",
+              "hex": "#E6A432",
+              "hexEstimated": false
+            },
+            {
+              "name": "Dirty White",
+              "hex": "#A19E96",
+              "hexEstimated": false
+            },
+            {
+              "name": "Dull Red",
+              "hex": "#A02B23",
+              "hexEstimated": false
+            },
+            {
+              "name": "Leaf Green",
+              "hex": "#128452",
+              "hexEstimated": false
+            },
+            {
+              "name": "Mustard Yellow",
+              "hex": "#E4B914",
+              "hexEstimated": false
+            },
+            {
+              "name": "Olive Green",
+              "hex": "#3D4329",
+              "hexEstimated": false
+            },
+            {
+              "name": "Oranello",
+              "hex": "#F2CE68",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pastel Green",
+              "hex": "#9AD2CB",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pear",
+              "hex": "#CBD921",
+              "hexEstimated": false
+            },
+            {
+              "name": "Sandy",
+              "hex": "#AF8B6C",
+              "hexEstimated": false
+            },
+            {
+              "name": "Stepped On Orange",
+              "hex": "#FE973C",
+              "hexEstimated": false
+            },
+            {
+              "name": "Vanilla",
+              "hex": "#AAAE88",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). Database line 'PLA+ V2' (site handles like apricot-pla, dewhat-yellow-pla). Tool-colour PLA+ items are listed under 'Tool Colours'."
+        },
+        {
+          "type": "Matte",
+          "fullName": "Matte PLA",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#0A0C10",
+              "hexEstimated": false
+            },
+            {
+              "name": "Blush",
+              "hex": "#F3C4CE",
+              "hexEstimated": false
+            },
+            {
+              "name": "Boot Green",
+              "hex": "#0E7A3A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Bright Teal",
+              "hex": "#00FEDE",
+              "hexEstimated": false
+            },
+            {
+              "name": "Bright Yellow",
+              "hex": "#EDFE00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Brown",
+              "hex": "#764F2B",
+              "hexEstimated": false
+            },
+            {
+              "name": "Burgundy",
+              "hex": "#5A1A2C",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cartridge Red",
+              "hex": "#C7382E",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cement",
+              "hex": "#8A8780",
+              "hexEstimated": false
+            },
+            {
+              "name": "Chocolate",
+              "hex": "#3A2618",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cobalt Blue",
+              "hex": "#0179FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cool Blue",
+              "hex": "#01A3FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cool Green",
+              "hex": "#00FE74",
+              "hexEstimated": false,
+              "discontinued": true
+            },
+            {
+              "name": "Coral",
+              "hex": "#FF6F5E",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cosmic Grape",
+              "hex": "#6B3FA0",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cotton White",
+              "hex": "#E6DDDB",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cream",
+              "hex": "#FBF3C4",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cyan",
+              "hex": "#0086D6",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cyan Blue",
+              "hex": "#01C7FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Dark Grey",
+              "hex": "#A1A1A0",
+              "hexEstimated": false
+            },
+            {
+              "name": "Deep Blue",
+              "hex": "#0000FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Deep Violet",
+              "hex": "#9901FA",
+              "hexEstimated": false
+            },
+            {
+              "name": "Disc Grey",
+              "hex": "#CFC9B8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Electric Cyan",
+              "hex": "#01E5FE",
+              "hexEstimated": false
+            },
+            {
+              "name": "Electric Green",
+              "hex": "#01FF01",
+              "hexEstimated": false
+            },
+            {
+              "name": "Emerald",
+              "hex": "#1F8A70",
+              "hexEstimated": false
+            },
+            {
+              "name": "Fire Orange",
+              "hex": "#FE8401",
+              "hexEstimated": false
+            },
+            {
+              "name": "Forest",
+              "hex": "#1B4332",
+              "hexEstimated": false
+            },
+            {
+              "name": "Frost Cyan",
+              "hex": "#9FD8E8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Golden Yellow",
+              "hex": "#FFDD00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Green",
+              "hex": "#81B36D",
+              "hexEstimated": false
+            },
+            {
+              "name": "Hot Red",
+              "hex": "#FE2B02",
+              "hexEstimated": false
+            },
+            {
+              "name": "Hot Violet",
+              "hex": "#FF01FE",
+              "hexEstimated": false
+            },
+            {
+              "name": "Hyper Lime Green",
+              "hex": "#9AFF00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Hyper Pink",
+              "hex": "#FE016D",
+              "hexEstimated": false
+            },
+            {
+              "name": "Ice Blue",
+              "hex": "#00F3F6",
+              "hexEstimated": false
+            },
+            {
+              "name": "Indigo Blue",
+              "hex": "#6001FE",
+              "hexEstimated": false
+            },
+            {
+              "name": "Inferno Red",
+              "hex": "#FF0006",
+              "hexEstimated": false
+            },
+            {
+              "name": "Khaki",
+              "hex": "#5E5B3A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Grey",
+              "hex": "#C5C7C4",
+              "hexEstimated": false
+            },
+            {
+              "name": "Magenta",
+              "hex": "#EC008C",
+              "hexEstimated": false
+            },
+            {
+              "name": "Mega Blue",
+              "hex": "#1E63C8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Mocha",
+              "hex": "#4B3621",
+              "hexEstimated": false
+            },
+            {
+              "name": "Navy",
+              "hex": "#14213D",
+              "hexEstimated": false
+            },
+            {
+              "name": "Neon Green",
+              "hex": "#5EFF00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Orange",
+              "hex": "#FF4D06",
+              "hexEstimated": false
+            },
+            {
+              "name": "Orange Fire Red",
+              "hex": "#FE5B00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Oxblood",
+              "hex": "#6E1414",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pastel Blue",
+              "hex": "#BAE1FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pastel Green",
+              "hex": "#BAFFC9",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pastel Orange",
+              "hex": "#FFDFBA",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pastel Pink",
+              "hex": "#F28CB1",
+              "hexEstimated": true
+            },
+            {
+              "name": "Pastel Purple",
+              "hex": "#E0BAFF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pastel Yellow",
+              "hex": "#FFFFBA",
+              "hexEstimated": false
+            },
+            {
+              "name": "Petrol",
+              "hex": "#0C3B3C",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pink",
+              "hex": "#D99CA4",
+              "hexEstimated": false
+            },
+            {
+              "name": "Plum",
+              "hex": "#3C1F3A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pocket Green",
+              "hex": "#8BAC0F",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure Violet",
+              "hex": "#FF00D3",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure Yellow",
+              "hex": "#FFFF00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Purple",
+              "hex": "#694482",
+              "hexEstimated": false
+            },
+            {
+              "name": "Radiant Violet",
+              "hex": "#7C00FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Royal Blue",
+              "hex": "#004CFF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Rust",
+              "hex": "#8B3A1B",
+              "hexEstimated": false
+            },
+            {
+              "name": "Sage",
+              "hex": "#9CA487",
+              "hexEstimated": false
+            },
+            {
+              "name": "Shi Green",
+              "hex": "#6CBB3C",
+              "hexEstimated": false
+            },
+            {
+              "name": "Shock Magenta",
+              "hex": "#FE00AF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Skin",
+              "hex": "#E7B89A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Slate",
+              "hex": "#51606E",
+              "hexEstimated": false
+            },
+            {
+              "name": "Sleeper Beige",
+              "hex": "#DDD3B8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Soft Green",
+              "hex": "#01FEB2",
+              "hexEstimated": false
+            },
+            {
+              "name": "Solar Orange",
+              "hex": "#FFB100",
+              "hexEstimated": false
+            },
+            {
+              "name": "Super Violet",
+              "hex": "#5B4B9E",
+              "hexEstimated": false
+            },
+            {
+              "name": "Swirl Orange",
+              "hex": "#F26B21",
+              "hexEstimated": false
+            },
+            {
+              "name": "Tan",
+              "hex": "#A9763F",
+              "hexEstimated": false
+            },
+            {
+              "name": "Terracotta",
+              "hex": "#A8442A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Toaster Grey",
+              "hex": "#BDB7A8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Ultra Purple",
+              "hex": "#D200FE",
+              "hexEstimated": false
+            },
+            {
+              "name": "Vivid Magenta",
+              "hex": "#FE0194",
+              "hexEstimated": false
+            },
+            {
+              "name": "White",
+              "hex": "#F1F0EA",
+              "hexEstimated": false
+            },
+            {
+              "name": "Yellow",
+              "hex": "#FFFF00",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). Union of database lines 'Matte PLA' (47) and 'Matte PLA V2' (33); V2 colours share names with Matte PETG V2. 'Pastel Pink' added from the site's product 'Matte Pastel Pink PLA Filament 1.75mm 1kg' (hex estimated). 'Cool Green' is flagged discontinued in the database."
+        },
+        {
+          "type": "Silk",
+          "fullName": "Silk PLA",
+          "colors": [
+            {
+              "name": "Ash Grey",
+              "hex": "#454343",
+              "hexEstimated": false
+            },
+            {
+              "name": "Black",
+              "hex": "#000203",
+              "hexEstimated": false
+            },
+            {
+              "name": "Blue",
+              "hex": "#0151BA",
+              "hexEstimated": false
+            },
+            {
+              "name": "Chrome",
+              "hex": "#384657",
+              "hexEstimated": false
+            },
+            {
+              "name": "Gold",
+              "hex": "#B56600",
+              "hexEstimated": false
+            },
+            {
+              "name": "Green",
+              "hex": "#008C63",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Blue",
+              "hex": "#00A0B7",
+              "hexEstimated": false
+            },
+            {
+              "name": "Lime",
+              "hex": "#91C500",
+              "hexEstimated": false
+            },
+            {
+              "name": "Magenta",
+              "hex": "#990050",
+              "hexEstimated": false
+            },
+            {
+              "name": "Orange",
+              "hex": "#F14700",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pink",
+              "hex": "#DC857A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Purple",
+              "hex": "#150074",
+              "hexEstimated": false
+            },
+            {
+              "name": "Red",
+              "hex": "#CB0100",
+              "hexEstimated": false
+            },
+            {
+              "name": "Rose Gold",
+              "hex": "#A56F6B",
+              "hexEstimated": false
+            },
+            {
+              "name": "Silver",
+              "hex": "#818C9F",
+              "hexEstimated": false
+            },
+            {
+              "name": "Teal",
+              "hex": "#009FA8",
+              "hexEstimated": false
+            },
+            {
+              "name": "White",
+              "hex": "#DBD1C7",
+              "hexEstimated": false
+            },
+            {
+              "name": "Yellow",
+              "hex": "#E9C200",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). Silk PLA and Silk PLA V2 have identical colour lists (18). Silk dual/tri-colour products are under 'Tri/Dual'."
+        },
+        {
+          "type": "Gradient",
+          "fullName": "Gradient PLA",
+          "colors": [
+            {
+              "name": "Harvest Bliss Matte Gradient",
+              "hex": "#D08C3A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Camouflage Matte Gradient",
+              "hex": "#5B6B3A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Gray Rock Matte Gradient",
+              "hex": "#8C8C8C",
+              "hexEstimated": true
+            },
+            {
+              "name": "Rainbow Blaze Matte Gradient",
+              "hex": "#E040FB",
+              "hexEstimated": true
+            },
+            {
+              "name": "Pastel Spectrum Matte Gradient",
+              "hex": "#9E9E9E",
+              "hexEstimated": true
+            },
+            {
+              "name": "Rainbow Silk Gradient",
+              "hex": "#E040FB",
+              "hexEstimated": true
+            },
+            {
+              "name": "Lavender Sparkle Gradient",
+              "hex": "#B497D6",
+              "hexEstimated": true
+            },
+            {
+              "name": "Flame Sparkle Gradient",
+              "hex": "#E25822",
+              "hexEstimated": true
+            },
+            {
+              "name": "Oceania Sparkle Gradient",
+              "hex": "#1E6FA8",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Collections seen: 'Matte gradients', 'Exclusive Siddament Gradients'. Full list not verified."
+        },
+        {
+          "type": "Infused",
+          "fullName": "Infused PLA",
+          "colors": [
+            {
+              "name": "Dark Wood",
+              "hex": "#8B7155",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Wood",
+              "hex": "#A69B69",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). Site products 'Dark Wood PLA' and 'Light Wood PLA' (15% wood dust). The Infused PLA collection reportedly has Wood (5) and Marble (2) items; the remaining wood/marble products were not verified (the marble ones seen were Protopasta HTPLA)."
+        },
+        {
+          "type": "Tool Colours",
+          "fullName": "Tool Colours PLA",
+          "colors": [
+            {
+              "name": "Tool Blue PLA+",
+              "hex": "#007577",
+              "hexEstimated": true
+            },
+            {
+              "name": "Tool Red PLA+",
+              "hex": "#C8102E",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Tool Blue PLA V2",
+              "hex": "#007577",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Tool Red PLA V2",
+              "hex": "#C8102E",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Power-tool colour matches; older names: Makeeya Blue = Tool Blue, Mil-Walkie Red = Tool Red, Why Obi Green = Tool Green, DeWhat Yellow (yellow). A PLA collection also showed matte Makeeya Blue / Mil-Walkie Red / DeWhat Yellow / Why Obi Green PLA (DeWhat Yellow PLA+ is in the PLA+ list). Hex values reuse the database swatches of the same tool colours in ASA/PETG."
+        },
+        {
+          "type": "Translucent",
+          "fullName": "Translucent PLA",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#1C1C1C",
+              "hexEstimated": false
+            },
+            {
+              "name": "Dark Blue",
+              "hex": "#193153",
+              "hexEstimated": false
+            },
+            {
+              "name": "Green",
+              "hex": "#81B36D",
+              "hexEstimated": false
+            },
+            {
+              "name": "Orange",
+              "hex": "#F57C00",
+              "hexEstimated": true
+            },
+            {
+              "name": "Purple",
+              "hex": "#694482",
+              "hexEstimated": false
+            },
+            {
+              "name": "Storm Grey",
+              "hex": "#A1A1A0",
+              "hexEstimated": false
+            },
+            {
+              "name": "Transparent Rainbow",
+              "hex": "#E040FB",
+              "hexEstimated": true
+            },
+            {
+              "name": "Yellow",
+              "hex": "#FFFF00",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). Database 'Translucent PLA V2' (6). 'Orange' (product 'Translucent Orange PLA') and 'Transparent Rainbow' (product 'Transparent Rainbow PLA', also UV-reactive) added from site search results, hex estimated."
+        },
+        {
+          "type": "Tri/Dual",
+          "fullName": "Tri/Dual Colour PLA",
+          "colors": [
+            {
+              "name": "Tricolour Red/Green/Blue",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "Tricolour Purple/Gold/Black",
+              "hex": "#C9A227",
+              "hexEstimated": true
+            },
+            {
+              "name": "Tricolour Red/Yellow/Blue",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "Tricolour Orange/Blue/Green",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "Tricolour Red/Gold/Purple",
+              "hex": "#C9A227",
+              "hexEstimated": true
+            },
+            {
+              "name": "Tricolour Black/Purple/Copper",
+              "hex": "#B87333",
+              "hexEstimated": true
+            },
+            {
+              "name": "Tricolour Red/Green/Purple",
+              "hex": "#6A3FA0",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Tricolour Gold/Silver/Copper",
+              "hex": "#C9A227",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Tricolour Yellow/Red/Blue",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Tricolour Red/Green/Yellow",
+              "hex": "#C62828",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Tricolour Black/Red/Orange",
+              "hex": "#1A1A1A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Maple Forest Tri Colour Matte",
+              "hex": "#2F5D3A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Sunbeam Forest Tri Colour Matte",
+              "hex": "#2F5D3A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Dual Red/Blue",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Dual Red/Gold",
+              "hex": "#C9A227",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Dual Yellow/Green",
+              "hex": "#F5D000",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Dual Red/Green",
+              "hex": "#C62828",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Dual Green/Black",
+              "hex": "#1A1A1A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Dual Gold/Silver",
+              "hex": "#C9A227",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Dual Blue/Silver",
+              "hex": "#B8BCC2",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Dual Blue/Purple",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Dual Black/Red",
+              "hex": "#1A1A1A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Dual Bronze/Silver",
+              "hex": "#B8BCC2",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Dual Gold/Purple",
+              "hex": "#C9A227",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Dual Yellow/Blue",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Dual Pink/Sky Blue",
+              "hex": "#6EC1E4",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Dual Orange/Green",
+              "hex": "#F57C00",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Dual Yellow/Pink",
+              "hex": "#F28CB1",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Dual Sky Blue/Green",
+              "hex": "#6EC1E4",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Dual Blue/Red",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Dual Black/Red",
+              "hex": "#1A1A1A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Dual Grey/Black",
+              "hex": "#1A1A1A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Matte Dual Yellow/Sky Blue",
+              "hex": "#6EC1E4",
+              "hexEstimated": true
+            },
+            {
+              "name": "Dual Colour Black/Blue",
+              "hex": "#1A1A1A",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Colour combinations come from the 'Dual and Tri Colour' collection snippets; the site writes the combos as e.g. 'Dual Colour Black/Blue PLA', 'Matte Grey/Black Dual colour PLA', 'Silk Tricolour PLA'. The 'Silk/Matte Dual|Tricolour' prefixes here are normalised labels for the finish, the colour combos are as listed. Hex = estimate of the first colour."
+        },
+        {
+          "type": "Sparkle",
+          "fullName": "Sparkle PLA",
+          "colors": [
+            {
+              "name": "Galaxy Black Matte Pro Sparkle",
+              "hex": "#1A1A1A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Galaxy Purple Pro Sparkle",
+              "hex": "#6A3FA0",
+              "hexEstimated": true
+            },
+            {
+              "name": "Galaxy Red Pro Sparkle",
+              "hex": "#C62828",
+              "hexEstimated": true
+            },
+            {
+              "name": "Galaxy Blue Pro Sparkle",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "Crushed Blue",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "Crushed Rainbow",
+              "hex": "#E040FB",
+              "hexEstimated": true
+            },
+            {
+              "name": "Abyssal Red",
+              "hex": "#C62828",
+              "hexEstimated": true
+            },
+            {
+              "name": "Abyssal Purple",
+              "hex": "#6A3FA0",
+              "hexEstimated": true
+            },
+            {
+              "name": "Nebula",
+              "hex": "#5B3A8C",
+              "hexEstimated": true
+            },
+            {
+              "name": "Burnt Titanium",
+              "hex": "#6E6A65",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. The Sparkle collection reportedly holds ~45 products (10 purple, 9 blue, 4 red, 2 white, plus teal, pink, orange, gold). Search snippets also mentioned further 'Crushed' sparkle colours (Silver, Red, Green, Earth, Ice, Electric Purple) whose exact product names could not be confirmed, so they are not listed. Sparkle gradients are under 'Gradient'."
+        },
+        {
+          "type": "HT PLA",
+          "fullName": "HT PLA",
+          "colors": [],
+          "notes": "Not verified: no Siddament-branded HT PLA product could be confirmed; the HTPLA products found were Protopasta (see resold)."
+        },
+        {
+          "type": "UV & Glow",
+          "fullName": "UV & Glow PLA",
+          "colors": [
+            {
+              "name": "UV Purple Colour Change",
+              "hex": "#6A3FA0",
+              "hexEstimated": true
+            },
+            {
+              "name": "UV Yellow Colour Change",
+              "hex": "#F5D000",
+              "hexEstimated": true
+            },
+            {
+              "name": "UV Blue Colour Change",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            },
+            {
+              "name": "Glow Blue",
+              "hex": "#1F5FBF",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Products 'UV Purple/Yellow/Blue Colour Change PLA' (print milky white, change colour under UV) and 'Glow Blue PLA'. A red UV colour-change version was mentioned but not confirmed. Hex = the activated colour, estimated."
+        },
+        {
+          "type": "CTRL V PLA",
+          "fullName": "CTRL V PLA",
+          "colors": [
+            {
+              "name": "Pro Slate Grey",
+              "hex": "#5F6B73",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Gold",
+              "hex": "#C9A227",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk 24K Gold",
+              "hex": "#D4AF37",
+              "hexEstimated": true
+            },
+            {
+              "name": "Silk Fast Change Rainbow",
+              "hex": "#E040FB",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. CTRL V is a separate filament brand stocked by Siddament (1.35 kg spools); sub-lines Pro, Matte, Silk, Marble, Wooden, Starlight, Rainbow. Product titles seen: 'PLA Pro Slate Grey', 'PLA Silk Gold', 'PLA Silk 24K Gold', 'PLA Rainbow PLA Silk Fast Change Rainbow'. Attribution of these to CTRL V is inferred from the 1.35 kg spec."
+        }
+      ]
+    },
+    {
+      "material": "PETG",
+      "types": [
+        {
+          "type": "Standard",
+          "fullName": "PETG",
+          "colors": [
+            {
+              "name": "Aquatic Blue",
+              "hex": "#00CFFF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Azure Blue",
+              "hex": "#0037FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Black",
+              "hex": "#131412",
+              "hexEstimated": false
+            },
+            {
+              "name": "Blue",
+              "hex": "#0037FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Bright Magenta",
+              "hex": "#FF00CC",
+              "hexEstimated": false
+            },
+            {
+              "name": "Bright Purple",
+              "hex": "#D200FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Bright Turquoise",
+              "hex": "#40E0D0",
+              "hexEstimated": false
+            },
+            {
+              "name": "Brown",
+              "hex": "#674230",
+              "hexEstimated": false
+            },
+            {
+              "name": "Burnt Grey",
+              "hex": "#4B4F54",
+              "hexEstimated": false
+            },
+            {
+              "name": "Electric Green",
+              "hex": "#DFFF00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Fluro Lavender",
+              "hex": "#CC99FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Fluro Red",
+              "hex": "#FF2200",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#808080",
+              "hexEstimated": false
+            },
+            {
+              "name": "Hot Pink",
+              "hex": "#FF007F",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Brown",
+              "hex": "#876857",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Green",
+              "hex": "#A1FF99",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Grey",
+              "hex": "#CCCCCC",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Orange",
+              "hex": "#FFA683",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Pink",
+              "hex": "#F6A2D6",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Purple",
+              "hex": "#CA80FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Red",
+              "hex": "#FE9999",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Yellow",
+              "hex": "#FFFA99",
+              "hexEstimated": false
+            },
+            {
+              "name": "Neon Yellow",
+              "hex": "#DFFF00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Off White",
+              "hex": "#F5F5F5",
+              "hexEstimated": false
+            },
+            {
+              "name": "Orange",
+              "hex": "#FF4D06",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pastel Blue",
+              "hex": "#D6EAFF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pastel Green",
+              "hex": "#ECFFEB",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pastel Pink",
+              "hex": "#FCE3F3",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pastel Purple",
+              "hex": "#F4E6FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pastel Red",
+              "hex": "#FFECEC",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pastel Yellow",
+              "hex": "#FFFA99",
+              "hexEstimated": false
+            },
+            {
+              "name": "Peanut",
+              "hex": "#BF9474",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pink",
+              "hex": "#FF00F2",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure White",
+              "hex": "#FFFFFF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Purple",
+              "hex": "#9500FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Red",
+              "hex": "#FC0000",
+              "hexEstimated": false
+            },
+            {
+              "name": "Tool Blue",
+              "hex": "#007577",
+              "hexEstimated": false
+            },
+            {
+              "name": "Tool Green",
+              "hex": "#CCDA46",
+              "hexEstimated": false
+            },
+            {
+              "name": "Tool Red",
+              "hex": "#C8102E",
+              "hexEstimated": false
+            },
+            {
+              "name": "Ultra Violet",
+              "hex": "#9400D3",
+              "hexEstimated": false
+            },
+            {
+              "name": "Vivid Cyan",
+              "hex": "#00FFFF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Yellow",
+              "hex": "#FFF200",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). Union of 'PETG' (16) and 'PETG V2' (36); where a name is in both, the V2 hex is used. Includes tool colours (Tool Blue/Red/Green, alias Makeeya Blue / Mil-Walkie Red / Why Obi Green)."
+        },
+        {
+          "type": "Matte",
+          "fullName": "Matte PETG",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#0E0E10",
+              "hexEstimated": false
+            },
+            {
+              "name": "Blue",
+              "hex": "#00387B",
+              "hexEstimated": false
+            },
+            {
+              "name": "Blush",
+              "hex": "#F3C4CE",
+              "hexEstimated": false
+            },
+            {
+              "name": "Boot Green",
+              "hex": "#0E7A3A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Burgundy",
+              "hex": "#5A1A2C",
+              "hexEstimated": false
+            },
+            {
+              "name": "Burnt Grey",
+              "hex": "#4B4F54",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cartridge Red",
+              "hex": "#C7382E",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cement",
+              "hex": "#8A8780",
+              "hexEstimated": false
+            },
+            {
+              "name": "Chocolate",
+              "hex": "#3A2618",
+              "hexEstimated": false
+            },
+            {
+              "name": "Coral",
+              "hex": "#FF6F5E",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cosmic Grape",
+              "hex": "#6B3FA0",
+              "hexEstimated": false
+            },
+            {
+              "name": "Cream",
+              "hex": "#FBF3C4",
+              "hexEstimated": false
+            },
+            {
+              "name": "Dark Grey",
+              "hex": "#808080",
+              "hexEstimated": false
+            },
+            {
+              "name": "DeWhat Yellow",
+              "hex": "#F2A900",
+              "hexEstimated": false
+            },
+            {
+              "name": "Disc Grey",
+              "hex": "#CFC9B8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Emerald",
+              "hex": "#1F8A70",
+              "hexEstimated": false
+            },
+            {
+              "name": "Forest",
+              "hex": "#1B4332",
+              "hexEstimated": false
+            },
+            {
+              "name": "Frost Cyan",
+              "hex": "#9FD8E8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Green",
+              "hex": "#81B36D",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#A1A1A0",
+              "hexEstimated": false
+            },
+            {
+              "name": "Khaki",
+              "hex": "#5E5B3A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Grey",
+              "hex": "#CCCCCC",
+              "hexEstimated": false
+            },
+            {
+              "name": "Mega Blue",
+              "hex": "#1E63C8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Mocha",
+              "hex": "#4B3621",
+              "hexEstimated": false
+            },
+            {
+              "name": "Navy",
+              "hex": "#14213D",
+              "hexEstimated": false
+            },
+            {
+              "name": "Orange",
+              "hex": "#FF4D06",
+              "hexEstimated": false
+            },
+            {
+              "name": "Oxblood",
+              "hex": "#6E1414",
+              "hexEstimated": false
+            },
+            {
+              "name": "Petrol",
+              "hex": "#0C3B3C",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pink",
+              "hex": "#D99CA4",
+              "hexEstimated": false
+            },
+            {
+              "name": "Plum",
+              "hex": "#3C1F3A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pocket Green",
+              "hex": "#8BAC0F",
+              "hexEstimated": false
+            },
+            {
+              "name": "Purple",
+              "hex": "#694482",
+              "hexEstimated": false
+            },
+            {
+              "name": "Red",
+              "hex": "#B84A1B",
+              "hexEstimated": false
+            },
+            {
+              "name": "Rust",
+              "hex": "#8B3A1B",
+              "hexEstimated": false
+            },
+            {
+              "name": "Sage",
+              "hex": "#9CA487",
+              "hexEstimated": false
+            },
+            {
+              "name": "Shi Green",
+              "hex": "#6CBB3C",
+              "hexEstimated": false
+            },
+            {
+              "name": "Skin",
+              "hex": "#E7B89A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Slate",
+              "hex": "#51606E",
+              "hexEstimated": false
+            },
+            {
+              "name": "Sleeper Beige",
+              "hex": "#DDD3B8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Super Violet",
+              "hex": "#5B4B9E",
+              "hexEstimated": false
+            },
+            {
+              "name": "Swirl Orange",
+              "hex": "#F26B21",
+              "hexEstimated": false
+            },
+            {
+              "name": "Tan",
+              "hex": "#A9763F",
+              "hexEstimated": false
+            },
+            {
+              "name": "Terracotta",
+              "hex": "#A8442A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Toaster Grey",
+              "hex": "#BDB7A8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Tool Blue",
+              "hex": "#007577",
+              "hexEstimated": false
+            },
+            {
+              "name": "Tool Green",
+              "hex": "#CCDA46",
+              "hexEstimated": false
+            },
+            {
+              "name": "Tool Red",
+              "hex": "#C8102E",
+              "hexEstimated": false
+            },
+            {
+              "name": "White",
+              "hex": "#F1F0EA",
+              "hexEstimated": false
+            },
+            {
+              "name": "Yellow",
+              "hex": "#FFFF00",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). Union of 'Matte PETG' (8) and 'Matte PETG V2' (49)."
+        },
+        {
+          "type": "Translucent",
+          "fullName": "Translucent PETG",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#1C1C1C",
+              "hexEstimated": false
+            },
+            {
+              "name": "Dark Blue",
+              "hex": "#193153",
+              "hexEstimated": false
+            },
+            {
+              "name": "Green",
+              "hex": "#81B36D",
+              "hexEstimated": false
+            },
+            {
+              "name": "Purple",
+              "hex": "#193153",
+              "hexEstimated": false
+            },
+            {
+              "name": "Storm Grey",
+              "hex": "#A1A1A0",
+              "hexEstimated": false
+            },
+            {
+              "name": "Yellow",
+              "hex": "#FFFF00",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). V1 and V2 identical (6)."
+        },
+        {
+          "type": "HF",
+          "fullName": "PETG HF",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#000000",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). Only Black listed (PETG HF V2)."
+        },
+        {
+          "type": "Infused",
+          "fullName": "Infused PETG",
+          "colors": [],
+          "notes": "Collection 'Infused PETG' (CF/wood/marble PETG) exists on the site; colours not verified. PETG-CF and PETG-GF are listed under Carbon Filled / Glass Filled."
+        },
+        {
+          "type": "CTRL V PETG",
+          "fullName": "CTRL V PETG",
+          "colors": [],
+          "notes": "Collection 'CTRL V PETG' exists (CTRL V brand stocked by Siddament); colours not verified."
+        }
+      ]
+    },
+    {
+      "material": "ABS",
+      "types": [
+        {
+          "type": "Standard",
+          "fullName": "ABS",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#101010",
+              "hexEstimated": false
+            },
+            {
+              "name": "Blue",
+              "hex": "#3050C0",
+              "hexEstimated": false
+            },
+            {
+              "name": "Green",
+              "hex": "#28A038",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#B0B0A8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Natural",
+              "hex": "#B8B0A8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Orange",
+              "hex": "#FF7800",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pink",
+              "hex": "#D08890",
+              "hexEstimated": false
+            },
+            {
+              "name": "Purple",
+              "hex": "#504098",
+              "hexEstimated": false
+            },
+            {
+              "name": "Red",
+              "hex": "#B82840",
+              "hexEstimated": false
+            },
+            {
+              "name": "Silver",
+              "hex": "#A0A0A0",
+              "hexEstimated": false
+            },
+            {
+              "name": "White",
+              "hex": "#D0D0C8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Yellow",
+              "hex": "#D8C800",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). ABS V2 (12). The original ABS line (Black, Blue, Green, Grey, Pink, Purple, White, Yellow) is flagged discontinued in the database; all its names exist in V2."
+        },
+        {
+          "type": "Sparkle",
+          "fullName": "ABS Pro Sparkle",
+          "colors": [
+            {
+              "name": "Citron",
+              "hex": "#D6D35A",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Product 'Citron ABS Pro Sparkle' seen in the site's all-products listing; other ABS sparkle colours not verified."
+        }
+      ]
+    },
+    {
+      "material": "ASA",
+      "types": [
+        {
+          "type": "Standard",
+          "fullName": "ASA",
+          "colors": [
+            {
+              "name": "Ash Grey",
+              "hex": "#CACACB",
+              "hexEstimated": false
+            },
+            {
+              "name": "Beige",
+              "hex": "#C6A992",
+              "hexEstimated": false
+            },
+            {
+              "name": "Black",
+              "hex": "#000000",
+              "hexEstimated": false
+            },
+            {
+              "name": "Blue",
+              "hex": "#20214F",
+              "hexEstimated": false
+            },
+            {
+              "name": "Brown",
+              "hex": "#623E2A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Burgundy",
+              "hex": "#76232F",
+              "hexEstimated": false
+            },
+            {
+              "name": "Burnt Grey",
+              "hex": "#3A3F42",
+              "hexEstimated": false
+            },
+            {
+              "name": "Copper",
+              "hex": "#B67233",
+              "hexEstimated": false
+            },
+            {
+              "name": "Dark Grey",
+              "hex": "#6F7063",
+              "hexEstimated": false
+            },
+            {
+              "name": "Desert Tan",
+              "hex": "#A38F73",
+              "hexEstimated": false
+            },
+            {
+              "name": "DeWhat Yellow",
+              "hex": "#F2A900",
+              "hexEstimated": false
+            },
+            {
+              "name": "Dirty White",
+              "hex": "#ACA39A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Graphite",
+              "hex": "#25282A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Green",
+              "hex": "#57A639",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#D8D6D6",
+              "hexEstimated": false
+            },
+            {
+              "name": "Jet Black",
+              "hex": "#101820",
+              "hexEstimated": false
+            },
+            {
+              "name": "Leaf Green",
+              "hex": "#4B9560",
+              "hexEstimated": false
+            },
+            {
+              "name": "Light Grey",
+              "hex": "#CCCCCC",
+              "hexEstimated": false
+            },
+            {
+              "name": "Makeeya Blue",
+              "hex": "#007577",
+              "hexEstimated": false
+            },
+            {
+              "name": "Mil-Walkie Red",
+              "hex": "#C8102E",
+              "hexEstimated": false
+            },
+            {
+              "name": "Natural",
+              "hex": "#C0BAB7",
+              "hexEstimated": false
+            },
+            {
+              "name": "Off White",
+              "hex": "#F5F5F5",
+              "hexEstimated": false
+            },
+            {
+              "name": "Olive Green",
+              "hex": "#535435",
+              "hexEstimated": false
+            },
+            {
+              "name": "Orange",
+              "hex": "#FF4D06",
+              "hexEstimated": false
+            },
+            {
+              "name": "Ox Blue",
+              "hex": "#062B4D",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pink",
+              "hex": "#D99CA4",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure White",
+              "hex": "#FFFFFF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Purple",
+              "hex": "#8959DB",
+              "hexEstimated": false
+            },
+            {
+              "name": "Rally Red",
+              "hex": "#AB2328",
+              "hexEstimated": false
+            },
+            {
+              "name": "Red",
+              "hex": "#BA481B",
+              "hexEstimated": false
+            },
+            {
+              "name": "Saddle Brown",
+              "hex": "#7B4D35",
+              "hexEstimated": false
+            },
+            {
+              "name": "Sandy",
+              "hex": "#BF9474",
+              "hexEstimated": false
+            },
+            {
+              "name": "Space Grey",
+              "hex": "#505353",
+              "hexEstimated": false
+            },
+            {
+              "name": "Titanium Grey",
+              "hex": "#75787B",
+              "hexEstimated": false
+            },
+            {
+              "name": "Vanilla",
+              "hex": "#C3C6A8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Why Obi Green",
+              "hex": "#CCDA46",
+              "hexEstimated": false
+            },
+            {
+              "name": "Yellow",
+              "hex": "#F5F617",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). ASA V2 (37). Site shows ~77 ASA products, so the list may be incomplete. Original ASA (Black, Pink, Red, White) is discontinued; ASA-CF is under Carbon Filled."
+        }
+      ]
+    },
+    {
+      "material": "TPU",
+      "types": [
+        {
+          "type": "85A",
+          "fullName": "TPU 85A",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#000000",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#808080",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure White",
+              "hex": "#FFFFFF",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). V2 line. Site shows ~74 TPU products; only 48 colour/hardness combinations are in the database."
+        },
+        {
+          "type": "90A",
+          "fullName": "TPU 90A",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#000000",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#808080",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure White",
+              "hex": "#FFFFFF",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). V2 line."
+        },
+        {
+          "type": "95A",
+          "fullName": "TPU 95A",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#000000",
+              "hexEstimated": false
+            },
+            {
+              "name": "Blue",
+              "hex": "#0037FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Green",
+              "hex": "#15FF00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#808080",
+              "hexEstimated": false
+            },
+            {
+              "name": "Orange Bright",
+              "hex": "#FF4D06",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pink",
+              "hex": "#FF00C8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure White",
+              "hex": "#FFFFFF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Purple",
+              "hex": "#9500FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Red",
+              "hex": "#FC0000",
+              "hexEstimated": false
+            },
+            {
+              "name": "Yellow",
+              "hex": "#FFF200",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). V2 line."
+        },
+        {
+          "type": "95A HF",
+          "fullName": "TPU 95A HF",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#000000",
+              "hexEstimated": false
+            },
+            {
+              "name": "Blue",
+              "hex": "#0037FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Green",
+              "hex": "#15FF00",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#808080",
+              "hexEstimated": false
+            },
+            {
+              "name": "Orange",
+              "hex": "#FF4D06",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pink",
+              "hex": "#FF00C8",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure White",
+              "hex": "#FFFFFF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Purple",
+              "hex": "#9500FF",
+              "hexEstimated": false
+            },
+            {
+              "name": "Red",
+              "hex": "#FC0000",
+              "hexEstimated": false
+            },
+            {
+              "name": "Yellow",
+              "hex": "#FFF200",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). V2 line."
+        },
+        {
+          "type": "98A",
+          "fullName": "TPU 98A",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#000000",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#808080",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure White",
+              "hex": "#FFFFFF",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). V2 line."
+        },
+        {
+          "type": "64D",
+          "fullName": "TPU 64D",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#000000",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#808080",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure White",
+              "hex": "#FFFFFF",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). V2 line."
+        },
+        {
+          "type": "70D",
+          "fullName": "TPU 70D",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#000000",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#808080",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure White",
+              "hex": "#FFFFFF",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). V2 line."
+        },
+        {
+          "type": "75D",
+          "fullName": "TPU 75D",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#000000",
+              "hexEstimated": false
+            },
+            {
+              "name": "Grey",
+              "hex": "#808080",
+              "hexEstimated": false
+            },
+            {
+              "name": "Pure White",
+              "hex": "#FFFFFF",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). V2 line."
+        }
+      ]
+    },
+    {
+      "material": "Carbon Filled",
+      "types": [
+        {
+          "type": "PLA-CF",
+          "fullName": "PLA CF",
+          "colors": [
+            {
+              "name": "Carbon Fiber",
+              "hex": "#0F0F0F",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). Product 'Carbon Fiber PLA' (also a 'PLA CF V2' spool on the site). Single-colour product; 'Carbon Fiber' is the colour label used by the database for Siddament CF spools, not a name shown on the site. Site shows ~34 Carbon Filled products; ABS-CF is mentioned in site guidance but no product was confirmed."
+        },
+        {
+          "type": "PETG-CF",
+          "fullName": "PETG-CF",
+          "colors": [
+            {
+              "name": "Original Green",
+              "hex": "#2E8B57",
+              "hexEstimated": true
+            },
+            {
+              "name": "Original Red",
+              "hex": "#C62828",
+              "hexEstimated": true
+            },
+            {
+              "name": "Original Grey",
+              "hex": "#8C8C8C",
+              "hexEstimated": true
+            },
+            {
+              "name": "Grey",
+              "hex": "#8C8C8C",
+              "hexEstimated": true
+            },
+            {
+              "name": "Black",
+              "hex": "#1A1A1A",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Products 'Original Green/Red PETG-CF', 'Original Grey', 'Grey PETG-CF' (V2), 'Black PETG-CF' (V2). 15% CF."
+        },
+        {
+          "type": "PET-CF",
+          "fullName": "CF PET",
+          "colors": [
+            {
+              "name": "Carbon Fiber",
+              "hex": "#2B2B2B",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Product 'CF PET Filament 1.75mm 1kg'. Single-colour product; 'Carbon Fiber' is the colour label used by the database for Siddament CF spools, not a name shown on the site."
+        },
+        {
+          "type": "ASA-CF",
+          "fullName": "ASA CF",
+          "colors": [
+            {
+              "name": "Carbon Fiber",
+              "hex": "#0A0A0A",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). Database line 'ASA CF N3D'. Single-colour product; 'Carbon Fiber' is the colour label used by the database for Siddament CF spools, not a name shown on the site."
+        },
+        {
+          "type": "PC-CF",
+          "fullName": "PCCF",
+          "colors": [
+            {
+              "name": "Carbon Fiber",
+              "hex": "#2B2B2B",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Products 'PCCF' and 'PC CF V2' (~10% CF). Single-colour product; 'Carbon Fiber' is the colour label used by the database for Siddament CF spools, not a name shown on the site."
+        },
+        {
+          "type": "PA6-CF",
+          "fullName": "PA6 CF (Nylon CF)",
+          "colors": [
+            {
+              "name": "Carbon Fiber",
+              "hex": "#2B2B2B",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Single-colour product; 'Carbon Fiber' is the colour label used by the database for Siddament CF spools, not a name shown on the site."
+        },
+        {
+          "type": "PA12-CF",
+          "fullName": "PA12 CF",
+          "colors": [
+            {
+              "name": "Carbon Fiber",
+              "hex": "#2B2B2B",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Single-colour product; 'Carbon Fiber' is the colour label used by the database for Siddament CF spools, not a name shown on the site."
+        },
+        {
+          "type": "PPA-CF",
+          "fullName": "PPA-CF",
+          "colors": [
+            {
+              "name": "Carbon Fiber",
+              "hex": "#2B2B2B",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. 10% CF polyphthalamide. Single-colour product; 'Carbon Fiber' is the colour label used by the database for Siddament CF spools, not a name shown on the site."
+        }
+      ]
+    },
+    {
+      "material": "Glass Filled",
+      "types": [
+        {
+          "type": "ABS-GF",
+          "fullName": "ABS GF",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#1A1A1A",
+              "hexEstimated": true
+            },
+            {
+              "name": "Grey",
+              "hex": "#8C8C8C",
+              "hexEstimated": true
+            },
+            {
+              "name": "White",
+              "hex": "#F2F2F2",
+              "hexEstimated": true
+            },
+            {
+              "name": "Sky Blue",
+              "hex": "#6EC1E4",
+              "hexEstimated": true
+            },
+            {
+              "name": "Purple",
+              "hex": "#6A3FA0",
+              "hexEstimated": true
+            },
+            {
+              "name": "Pink",
+              "hex": "#F28CB1",
+              "hexEstimated": true
+            },
+            {
+              "name": "Red",
+              "hex": "#C62828",
+              "hexEstimated": true
+            },
+            {
+              "name": "Orange",
+              "hex": "#F57C00",
+              "hexEstimated": true
+            },
+            {
+              "name": "Yellow",
+              "hex": "#F5D000",
+              "hexEstimated": true
+            },
+            {
+              "name": "Green",
+              "hex": "#2E8B57",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. ABS GF collection lists 10 colours (10% glass fibre); product titles like 'Purple ABS Glass Fiber'. Site shows ~22 Glass Filled products."
+        },
+        {
+          "type": "PETG-GF",
+          "fullName": "PETG GF",
+          "colors": [
+            {
+              "name": "White",
+              "hex": "#F2F2F2",
+              "hexEstimated": true
+            },
+            {
+              "name": "Grey",
+              "hex": "#8C8C8C",
+              "hexEstimated": true
+            },
+            {
+              "name": "Pink",
+              "hex": "#F28CB1",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Collection shows White and Grey; 'Pink PETG Glass Fiber (GF)' product page also exists."
+        },
+        {
+          "type": "PC-GF",
+          "fullName": "PC-GF",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#1A1A1A",
+              "hexEstimated": true
+            },
+            {
+              "name": "White",
+              "hex": "#F2F2F2",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Products 'Black PC-GF' and 'White PC-GF' (5-7% GF)."
+        },
+        {
+          "type": "PA6-GF",
+          "fullName": "PA6 GF (Nylon GF)",
+          "colors": [],
+          "notes": "Product exists; colour not verified."
+        },
+        {
+          "type": "PA12-GF",
+          "fullName": "PA12GF",
+          "colors": [],
+          "notes": "Product exists; colour not verified."
+        }
+      ]
+    },
+    {
+      "material": "PCTG",
+      "types": [
+        {
+          "type": "Standard",
+          "fullName": "PCTG",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#080808",
+              "hexEstimated": false
+            },
+            {
+              "name": "Brown",
+              "hex": "#623E2A",
+              "hexEstimated": false
+            },
+            {
+              "name": "Burnt Grey",
+              "hex": "#4D4F53",
+              "hexEstimated": false
+            },
+            {
+              "name": "DeWhat Yellow",
+              "hex": "#F2A900",
+              "hexEstimated": false
+            },
+            {
+              "name": "Leaf Green",
+              "hex": "#4B9560",
+              "hexEstimated": false
+            },
+            {
+              "name": "Ox Blue",
+              "hex": "#062B4D",
+              "hexEstimated": false
+            },
+            {
+              "name": "Stepped On Orange",
+              "hex": "#FF8F1C",
+              "hexEstimated": false
+            },
+            {
+              "name": "Tool Blue",
+              "hex": "#007577",
+              "hexEstimated": false
+            },
+            {
+              "name": "Tool Green",
+              "hex": "#CCDA46",
+              "hexEstimated": false
+            },
+            {
+              "name": "Tool Red",
+              "hex": "#C8102E",
+              "hexEstimated": false
+            },
+            {
+              "name": "Transparent",
+              "hex": "#E8EEF2",
+              "hexEstimated": true
+            },
+            {
+              "name": "White",
+              "hex": "#FFFFFF",
+              "hexEstimated": false
+            }
+          ],
+          "notes": "Source: Open Filament Database (community catalogue, data/siddament, commit of 2026-11-29); hex values are the database's swatch values (several cite Pantone refs). PCTG V2 (11) plus 'Transparent' from site product 'PCTG Transparent' (hex estimated). Site shows ~13 PCTG products."
+        }
+      ]
+    },
+    {
+      "material": "PC",
+      "types": [
+        {
+          "type": "PC-GF",
+          "fullName": "PC-GF",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#1A1A1A",
+              "hexEstimated": true
+            },
+            {
+              "name": "White",
+              "hex": "#F2F2F2",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Same products as Glass Filled > PC-GF. Site shows ~10 PC products; plain (unfilled) PC colours not verified."
+        },
+        {
+          "type": "PC-CF",
+          "fullName": "PCCF",
+          "colors": [
+            {
+              "name": "Carbon Fiber",
+              "hex": "#2B2B2B",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Same products as Carbon Filled > PC-CF. Single-colour product; 'Carbon Fiber' is the colour label used by the database for Siddament CF spools, not a name shown on the site."
+        }
+      ]
+    },
+    {
+      "material": "Nylon",
+      "types": [
+        {
+          "type": "PA6-CF",
+          "fullName": "PA6 CF (Nylon CF)",
+          "colors": [
+            {
+              "name": "Carbon Fiber",
+              "hex": "#2B2B2B",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "Same as Carbon Filled > PA6-CF. Single-colour product; 'Carbon Fiber' is the colour label used by the database for Siddament CF spools, not a name shown on the site."
+        },
+        {
+          "type": "PA12-CF",
+          "fullName": "PA12 CF",
+          "colors": [
+            {
+              "name": "Carbon Fiber",
+              "hex": "#2B2B2B",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "Same as Carbon Filled > PA12-CF. Single-colour product; 'Carbon Fiber' is the colour label used by the database for Siddament CF spools, not a name shown on the site."
+        },
+        {
+          "type": "PPA-CF",
+          "fullName": "PPA-CF",
+          "colors": [
+            {
+              "name": "Carbon Fiber",
+              "hex": "#2B2B2B",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "Same as Carbon Filled > PPA-CF. Single-colour product; 'Carbon Fiber' is the colour label used by the database for Siddament CF spools, not a name shown on the site."
+        },
+        {
+          "type": "PA6-GF",
+          "fullName": "PA6 GF (Nylon GF)",
+          "colors": [],
+          "notes": "Colour not verified."
+        },
+        {
+          "type": "PA12-GF",
+          "fullName": "PA12GF",
+          "colors": [],
+          "notes": "Colour not verified. Site shows ~9 Nylon products; unfilled nylon not verified."
+        }
+      ]
+    },
+    {
+      "material": "PVA",
+      "types": [
+        {
+          "type": "Standard",
+          "fullName": "PVA",
+          "colors": [],
+          "notes": "Product 'PVA 0.5kg' (water-soluble support, 0.5 kg spool). No colour name given."
+        }
+      ]
+    },
+    {
+      "material": "PP",
+      "types": [
+        {
+          "type": "Standard",
+          "fullName": "PP",
+          "colors": [
+            {
+              "name": "Black",
+              "hex": "#1A1A1A",
+              "hexEstimated": true
+            },
+            {
+              "name": "White",
+              "hex": "#F2F2F2",
+              "hexEstimated": true
+            },
+            {
+              "name": "Natural",
+              "hex": "#EDE6D6",
+              "hexEstimated": true
+            }
+          ],
+          "notes": "PARTIAL: siddament.com.au could not be fetched from this sandbox; names below were taken from search-engine snippets of the live site, hex values estimated from the name. Catalogue snippet lists PP in black, white and natural."
+        }
+      ]
+    }
+  ],
+  "resold": [
+    {
+      "brand": "Protopasta",
+      "notes": "Resold, not Siddament. PLA menu entries 'Proto HTPLA', 'Infused HTPLA', 'Proto Metal PLA' are Protopasta (135+ HTPLA colours on site). Only a sample of names was seen.",
+      "examples": [
+        "Black HTPLA",
+        "Galactic Duel Thermochromic HTPLA",
+        "Autumn Orange Thermochromic HTPLA",
+        "Double Espresso Metallic Brown HTPLA",
+        "Joel's Highfive Blue HTPLA",
+        "Light Gray Carbon Fiber Composite HTPLA",
+        "Nebula Night Glow Fluorescent Multicolor HTPLA",
+        "White Marble HTPLA",
+        "Stone Gray Marble HTPLA"
+      ]
+    },
+    {
+      "brand": "Toksen3d",
+      "notes": "Resold; not researched.",
+      "examples": []
+    },
+    {
+      "brand": "Ziro",
+      "notes": "Resold (incl. Ziro gradient filaments); not researched.",
+      "examples": []
+    },
+    {
+      "brand": "CTRL V",
+      "notes": "Appears to be a third-party brand stocked by Siddament but shown as a PLA type on the site; kept under PLA > CTRL V PLA as requested.",
+      "examples": []
+    }
+  ]
+}
