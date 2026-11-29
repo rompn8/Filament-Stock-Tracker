@@ -1,7 +1,5 @@
 # Builds the web app and publishes it to GitHub Pages on every push to main.
-# Needs repository Variables (Settings > Secrets and variables > Actions > Variables):
-#   FB_API_KEY, FB_AUTH_DOMAIN, FB_PROJECT_ID, FB_STORAGE_BUCKET, FB_MESSAGING_SENDER_ID, FB_APP_ID
-# and Settings > Pages > Source = "GitHub Actions".
+# Firebase settings come from .env.production. Needs Settings > Pages > Source = "GitHub Actions".
 name: Deploy web app
 on:
   push:
@@ -25,13 +23,6 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run build
-        env:
-          VITE_FB_API_KEY: ${{ vars.FB_API_KEY }}
-          VITE_FB_AUTH_DOMAIN: ${{ vars.FB_AUTH_DOMAIN }}
-          VITE_FB_PROJECT_ID: ${{ vars.FB_PROJECT_ID }}
-          VITE_FB_STORAGE_BUCKET: ${{ vars.FB_STORAGE_BUCKET }}
-          VITE_FB_MESSAGING_SENDER_ID: ${{ vars.FB_MESSAGING_SENDER_ID }}
-          VITE_FB_APP_ID: ${{ vars.FB_APP_ID }}
       - uses: actions/upload-pages-artifact@v3
         with:
           path: dist

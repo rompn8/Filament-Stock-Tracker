@@ -35,17 +35,15 @@ Each stage is tested on the phone before the next one starts.
 2. **Build → Authentication → Get started → Email/Password → Enable → Save.**
 3. **Build → Firestore Database → Create database** → choose a location near you (e.g. `australia-southeast1`) → *Start in production mode*.
 4. In Firestore, open the **Rules** tab, replace everything with the contents of [`firestore.rules`](firestore.rules), **Publish**.
-5. **Project settings (gear) → Your apps → Web (`</>`)** → register an app (no hosting needed). Copy the
-   `firebaseConfig` values. These aren't secret: the rules above protect the data.
+5. **Project settings (gear) → Your apps → Web (`</>`)** → register an app (no hosting needed). Put the
+   `firebaseConfig` values in `.env.production`. They aren't secret: the rules above protect the data.
 
 ### 2. Put it online (GitHub Pages, free)
 
 1. Create a GitHub repository and push this folder to it.
-2. Repository **Settings → Secrets and variables → Actions → Variables**, add: `FB_API_KEY`, `FB_AUTH_DOMAIN`,
-   `FB_PROJECT_ID`, `FB_STORAGE_BUCKET`, `FB_MESSAGING_SENDER_ID`, `FB_APP_ID` (values from step 1.5).
-3. **Settings → Pages → Source: GitHub Actions.**
-4. **Actions → Deploy web app → Run workflow.** The site appears at `https://<user>.github.io/<repo>/`.
-5. In Firebase **Authentication → Settings → Authorized domains**, add `<user>.github.io`.
+2. **Settings → Pages → Source: GitHub Actions.**
+3. **Actions → Deploy web app → Run workflow.** The site appears at `https://<user>.github.io/<repo>/`.
+4. In Firebase **Authentication → Settings → Authorized domains**, add `<user>.github.io`.
 
 Open that address in Chrome on the phone, sign up, then use **⋮ → Add to Home screen**.
 
