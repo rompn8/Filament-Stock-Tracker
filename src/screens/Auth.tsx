@@ -14,6 +14,7 @@ import { signOutEverywhere } from '../native/signout'
 import { FirebaseAuthentication } from '@capacitor-firebase/authentication'
 import { signInWithCredential } from 'firebase/auth'
 import { isNativeApp } from '../native/nfc'
+import { desktop } from '../native/desktop'
 
 const friendly = (e: unknown) => {
   const code = (e as { code?: string })?.code ?? ''
@@ -62,6 +63,19 @@ export function AuthScreen() {
 
   async function google() {
     setError(null)
+    if (desktop) {
+      // Windows app: Google sign-in happens in the normal browser, which hands back a token.
+      setInfo('Finish signing in with Google in your browser…')
+      try {
+        const idToken = await desktop.googleSignIn()
+        await signInWithCredential(auth, GoogleAuthProvider.credential(idToken))
+      } catch (err) {
+        setError((err as Error).message.replace(/^Error invoking remote method '[^']+': (Error: )?/, ''))
+      } finally {
+        setInfo(null)
+      }
+      return
+    }
     if (isNativeApp) {
       // Google blocks its sign-in page inside apps, so use Android's own Google sign-in and hand the result to Firebase.
       try {

@@ -10,8 +10,8 @@ Android (Samsung) phone, with a desktop version planned.
 | 1 | Inventory database + login (shared team, history, offline) | Done ✅ |
 | 2 | Manual add/remove with Brand → Material → Type → Colour menus | Done ✅ |
 | 3 | Bambu Lab RFID scanning (Android app) | Done ✅ |
-| 4 | Minimum stock levels + "need to order" alerts (import from the Peppercase spreadsheet) | **Ready to test** |
-| 5 | Desktop version (Windows) | |
+| 4 | Minimum stock levels + "need to order" alerts (import from the Peppercase spreadsheet) | Done ✅ |
+| 5 | Desktop version (Windows) | **Ready to test** |
 
 Each stage is tested on the phone before the next one starts.
 
@@ -39,6 +39,18 @@ Each stage is tested on the phone before the next one starts.
 - Recent brand + type shortcuts, "in stock" badges on colours, and a confirmation message after each change.
 
 Rebuild the menus with `tools/build_catalog.py` (sources and usage are in its header).
+
+## What stage 5 adds (Windows app)
+
+- `desktop/`: an [Electron](https://www.electronjs.org) shell that opens the published web app in its own window, with
+  Start-menu/desktop shortcuts and a remembered window size. Because it loads the live site it updates itself; the
+  installer only changes when `desktop/` does. Works offline after the first load (service worker cache).
+- Google sign-in opens in the normal browser (Google blocks sign-in inside embedded apps): the app listens on a random
+  localhost port, the browser page (`?desktop-login=<port>&state=<random>`) signs in and redirects back with the Google
+  ID token, and the app signs in to Firebase with it.
+- GitHub Actions builds the installer on Windows (`.github/workflows/windows.yml`) and publishes it as the `windows`
+  release. Test locally: `cd desktop && npm i && PEPPERCASE_URL=http://localhost:5173/ npm start`, or
+  `xvfb-run -a node tests/desktop-e2e.mjs` with the dev server and emulators running.
 
 ## What stage 4 adds
 

@@ -1,0 +1,39 @@
+# Builds the Windows desktop app installer and publishes it as the "windows" release:
+#   https://github.com/<owner>/<repo>/releases/download/windows/Peppercase-Filament-Setup.exe
+# The desktop app loads the published web app, so it only needs rebuilding when desktop/ changes.
+name: Build Windows app
+on:
+  push:
+    branches: [main]
+    paths: ['desktop/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: windows
+  cancel-in-progress: true
+jobs:
+  installer:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: desktop/package-lock.json
+      - run: npm ci
+      - run: npx electron-builder --win nsis --publish never
+      - name: Publish installer
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete windows --yes --cleanup-tag || true
+          gh release create windows dist/Peppercase-Filament-Setup.exe \
+            --title "Peppercase Filament – Windows app" \
+            --notes "Build ${{ github.run_number }}. Download and run the installer. The app loads the latest Peppercase Filament automatically, so you only reinstall when this release changes." \
+            --latest=false

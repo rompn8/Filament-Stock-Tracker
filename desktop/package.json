@@ -1,0 +1,33 @@
+{
+  "name": "peppercase-filament-desktop",
+  "productName": "Peppercase Filament",
+  "version": "1.0.0",
+  "description": "Peppercase Filament for Windows",
+  "author": "Peppercase",
+  "private": true,
+  "main": "main.cjs",
+  "scripts": {
+    "start": "electron .",
+    "dist:win": "electron-builder --win nsis --publish never"
+  },
+  "devDependencies": {
+    "electron": "45.5.0",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "au.peppercase.filament.desktop",
+    "productName": "Peppercase Filament",
+    "artifactName": "Peppercase-Filament-Setup.${ext}",
+    "files": ["main.cjs", "preload.cjs", "build/icon.png"],
+    "directories": { "output": "dist" },
+    "win": { "icon": "build/icon.ico", "target": ["nsis"] },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Peppercase Filament"
+    }
+  }
+}

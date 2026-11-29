@@ -25,3 +25,5 @@ dist-ssr
 .env.local
 .env.*.local
 *-debug.log
+desktop/node_modules
+desktop/dist
