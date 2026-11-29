@@ -71,7 +71,11 @@ export function AuthScreen() {
         await signInWithCredential(auth, GoogleAuthProvider.credential(idToken))
       } catch (err) {
         const msg = (err as Error).message ?? ''
-        if (!/cancel/i.test(msg)) setError(friendly(err))
+        if (/cancel/i.test(msg)) return
+        // [16] / [10] / DEVELOPER_ERROR: Google doesn't recognise this app yet – its SHA-1 fingerprint isn't registered in Firebase.
+        if (/\[1[06]\]|reauth|developer/i.test(msg))
+          setError('Google sign-in isn’t set up for this app yet (its fingerprint isn’t registered in Firebase). Use email for now.')
+        else setError(friendly(err))
       }
       return
     }
