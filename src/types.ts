@@ -23,6 +23,8 @@ export interface Item {
   minQty: number | null
   /** Spools ordered but not yet arrived */
   onOrder?: number
+  /** Team's own shop link for this filament (e.g. the AU refill page), used by the Shop button */
+  shopUrl?: string
   notes: string
   updatedAt?: Timestamp
   updatedBy?: string

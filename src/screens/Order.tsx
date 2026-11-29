@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { receiveOrder, updateItem } from '../data'
 import { POOL_LABEL, stockState, toOrder, type Item, type Pool } from '../types'
-import { Swatch } from '../components'
+import { Sheet, Swatch } from '../components'
 import { shopUrl } from '../catalog'
 import { isNativeApp } from '../native/nfc'
 import { openInNewTab } from '../native/openLink'
@@ -25,6 +25,7 @@ function orderText(list: Item[]) {
 
 export function OrderScreen({ items, teamId, who }: { items: Item[]; teamId: string; who: string }) {
   const [toast, setToast] = useState<string | null>(null)
+  const [editing, setEditing] = useState<string | null>(null)
   useEffect(() => {
     if (!toast) return
     const t = setTimeout(() => setToast(null), 3000)
@@ -85,7 +86,7 @@ export function OrderScreen({ items, teamId, who }: { items: Item[]; teamId: str
               <h3>{POOL_LABEL[pool]} – to order</h3>
               <button className="link" onClick={() => void share(pool)}>Share list</button>
             </div>
-            <ul className="order-list">
+            <ul className="order-list to-order">
               {list.map((i) => {
                 const n = toOrder(i)
                 const state = stockState(i)
@@ -100,14 +101,16 @@ export function OrderScreen({ items, teamId, who }: { items: Item[]; teamId: str
                         <span className="muted">have {i.qty} · min {i.minQty}{i.onOrder ? ` · ${i.onOrder} on order` : ''}</span>
                       </div>
                     </div>
-                    <div className="order-need">
+                    <div className="order-need" aria-label={`Order ${n}`}>
                       <b>{n}</b>
-                      <div className="order-actions">
-                        <ShopLink item={i} />
-                        <button className="btn small-btn" onClick={() => updateItem(teamId, who, i, { onOrder: (i.onOrder ?? 0) + n })}>
-                          Ordered
-                        </button>
-                      </div>
+                      <span className="muted tiny">to order</span>
+                    </div>
+                    <div className="order-actions">
+                      <ShopLink item={i} />
+                      <button className="btn small-btn icon-only" aria-label={`Set shop link for ${i.color}`} title="Set shop link" onClick={() => setEditing(i.id)}>✎</button>
+                      <button className="btn small-btn" onClick={() => updateItem(teamId, who, i, { onOrder: (i.onOrder ?? 0) + n })}>
+                        Ordered
+                      </button>
                     </div>
                   </li>
                 )
@@ -140,13 +143,61 @@ export function OrderScreen({ items, teamId, who }: { items: Item[]; teamId: str
         </section>
       )}
       {toast && <div className="toast" role="status">{toast}</div>}
+      {editing && items.find((i) => i.id === editing) && (
+        <ShopLinkSheet
+          item={items.find((i) => i.id === editing)!}
+          onSave={(url) => {
+            const item = items.find((i) => i.id === editing)!
+            updateItem(teamId, who, item, { shopUrl: url })
+            setEditing(null)
+            setToast(url ? `Shop link saved for ${item.color}.` : `${item.color} uses the standard shop link again.`)
+          }}
+          onClose={() => setEditing(null)}
+        />
+      )}
     </div>
+  )
+}
+
+/** Paste the exact product page (e.g. the AU refill page) once; Shop uses it from then on, for the whole team. */
+function ShopLinkSheet({ item, onSave, onClose }: { item: Item; onSave: (url: string) => void; onClose: () => void }) {
+  const [url, setUrl] = useState(item.shopUrl ?? '')
+  const trimmed = url.trim()
+  let valid = trimmed === ''
+  try {
+    valid = valid || new URL(trimmed).protocol === 'https:'
+  } catch {
+    valid = false
+  }
+  return (
+    <Sheet title={`Shop link – ${item.color}`} onClose={onClose} closeLabel="Cancel">
+      <div className="form">
+        <p className="muted small">
+          {item.brand} {item.material} · {item.color}
+        </p>
+        <ol className="steps small">
+          <li>Tap <b>Shop</b>, pick this colour (and <b>Refill</b> if you prefer) on the brand’s site.</li>
+          <li>Copy the page address (Chrome: ⋮ → Share → Copy, or the address bar).</li>
+          <li>Paste it here and save. Shop opens this page from now on, for both of you.</li>
+        </ol>
+        <label>
+          Page address
+          <input type="url" inputMode="url" autoFocus placeholder="https://au.store.bambulab.com/products/…?id=…" value={url} onChange={(e) => setUrl(e.target.value)} />
+        </label>
+        {!valid && <p className="error">That doesn’t look like a web address starting with https://</p>}
+        <p className="muted tiny">Standard link: {shopUrl(item.brand, item.material, item.color)}</p>
+        <button className="btn primary" disabled={!valid || trimmed === (item.shopUrl ?? '')} onClick={() => onSave(trimmed)}>
+          Save link
+        </button>
+        {item.shopUrl && <button className="btn" onClick={() => onSave('')}>Use the standard link instead</button>}
+      </div>
+    </Sheet>
   )
 }
 
 /** Opens the brand's page for this exact filament in a new tab. */
 function ShopLink({ item }: { item: Item }) {
-  const url = shopUrl(item.brand, item.material, item.color)
+  const url = item.shopUrl || shopUrl(item.brand, item.material, item.color)
   return (
     <a
       className="btn small-btn shop-btn"

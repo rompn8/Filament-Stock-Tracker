@@ -77,6 +77,18 @@ log('clicking Shop opened a new tab:', tab.url().slice(0, 70), '· app tab still
 await tab.close()
 await shot(page, 'order-5-shop')
 
+// Save the exact AU refill page for a colour; Shop uses it from then on.
+await page.locator('.order-list li', { hasText: 'Purple' }).getByRole('button', { name: 'Set shop link for Purple' }).click()
+const ls = page.getByRole('dialog')
+await ls.getByLabel('Page address').fill('https://au.store.bambulab.com/products/pla-basic-filament?id=44143373746339')
+await shot(page, 'order-6-link')
+await ls.getByRole('button', { name: 'Save link' }).click()
+await page.getByText('Shop link saved for Purple.').waitFor()
+await page.locator('.order-list li', { hasText: 'Purple' }).locator('a[href="https://au.store.bambulab.com/products/pla-basic-filament?id=44143373746339"]').waitFor({ timeout: 10000 }).catch(() => {})
+const purpleHref = await page.locator('.order-list li', { hasText: 'Purple' }).getByRole('link', { name: /Shop for/ }).getAttribute('href')
+if (purpleHref !== 'https://au.store.bambulab.com/products/pla-basic-filament?id=44143373746339') throw new Error('saved link not used: ' + purpleHref)
+log('saved AU refill link for Purple → Shop opens', purpleHref)
+
 await page.locator('.order-list li', { hasText: 'Gold' }).getByRole('button', { name: 'Ordered' }).click()
 await page.locator('section', { hasText: 'On order' }).locator('li', { hasText: 'Gold' }).waitFor()
 log('Gold marked as ordered → moved to On order')

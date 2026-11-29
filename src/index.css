@@ -285,3 +285,9 @@ select { font: inherit; color: var(--text); background: var(--surface); border: 
 
 .order-actions { display: flex; gap: 6px; }
 .shop-btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--accent); border-color: var(--accent); background: none; }
+.icon-only { padding: 6px 10px; }
+.steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; color: var(--muted); }
+.tiny { overflow-wrap: anywhere; }
+.to-order li { display: grid; grid-template-columns: auto 1fr auto; column-gap: 12px; row-gap: 8px; align-items: center; }
+.to-order .order-actions { grid-column: 2 / 4; justify-content: flex-end; flex-wrap: wrap; }
+.to-order .order-need { gap: 0; }

@@ -187,7 +187,7 @@ export function belowMinimumAlert(item: Pick<Item, 'qty' | 'minQty' | 'color' | 
   return `⚠ ${item.color} is now ${state}.${onOrder}`
 }
 
-export function updateItem(teamId: string, who: string, item: Item, patch: Partial<Pick<Item, 'minQty' | 'notes' | 'colorHex' | 'onOrder'>>) {
+export function updateItem(teamId: string, who: string, item: Item, patch: Partial<Pick<Item, 'minQty' | 'notes' | 'colorHex' | 'onOrder' | 'shopUrl'>>) {
   void updateDoc(doc(db, 'teams', teamId, 'items', item.id), { ...patch, updatedAt: serverTimestamp(), updatedBy: who })
 }
 
