@@ -137,3 +137,8 @@ export function typeCount(mats: Map<string, CatType[]>) {
   for (const t of mats.values()) n += t.length
   return n
 }
+
+/** Bambu product code for a stocked filament, if it has one (lets the stock search find "10100"). */
+export function codeFor(brand: string, full: string, color: string): string | undefined {
+  return findType(presets, brand, full)?.type.colors.find((c) => k(c.name) === k(color))?.code
+}

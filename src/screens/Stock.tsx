@@ -3,6 +3,7 @@ import { adjustQty, deleteItem, updateItem } from '../data'
 import { POOL_LABEL, type Item, type Pool } from '../types'
 import { Sheet, Swatch } from '../components'
 import { PickerSheet } from './Picker'
+import { codeFor } from '../catalog'
 
 
 type Filter = 'all' | Pool
@@ -11,7 +12,7 @@ export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: str
   const [filter, setFilter] = useState<Filter>('all')
   const [search, setSearch] = useState('')
   const [open, setOpen] = useState<string | null>(null)
-  const [adding, setAdding] = useState(false)
+  const [adding, setAdding] = useState<false | { search: string }>(false)
   const [toast, setToast] = useState<string | null>(null)
   useEffect(() => {
     if (!toast) return
@@ -23,7 +24,7 @@ export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: str
     const s = search.trim().toLowerCase()
     const list = items
       .filter((i) => filter === 'all' || i.pool === filter)
-      .filter((i) => !s || `${i.brand} ${i.material} ${i.color} ${i.notes}`.toLowerCase().includes(s))
+      .filter((i) => !s || `${i.brand} ${i.material} ${i.color} ${i.notes} ${codeFor(i.brand, i.material, i.color) ?? ''}`.toLowerCase().includes(s))
       .sort((a, b) => a.brand.localeCompare(b.brand) || a.material.localeCompare(b.material) || a.color.localeCompare(b.color))
     const map = new Map<string, Item[]>()
     for (const i of list) {
@@ -45,12 +46,15 @@ export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: str
           </button>
         ))}
       </div>
-      <input className="search" type="search" placeholder="Search colour, brand, type…" value={search} onChange={(e) => setSearch(e.target.value)} />
+      <input className="search" type="search" placeholder="Search colour, brand, type or code…" value={search} onChange={(e) => setSearch(e.target.value)} />
       <p className="muted small">{total} spool{total === 1 ? '' : 's'} in stock</p>
 
       {groups.length === 0 && (
         <div className="empty">
-          <p>{items.length === 0 ? 'No filament yet.' : 'Nothing matches.'}</p>
+          <p>{items.length === 0 ? 'No filament yet.' : `Nothing in stock matches “${search.trim()}”.`}</p>
+          {items.length > 0 && search.trim().length >= 2 && (
+            <button className="btn" onClick={() => setAdding({ search: search.trim() })}>Search all filaments for “{search.trim()}”</button>
+          )}
           {items.length === 0 && <p className="muted">Tap <b>Add / Remove</b> to add your first spools.</p>}
         </div>
       )}
@@ -82,7 +86,7 @@ export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: str
         </section>
       ))}
 
-      <button className="fab" onClick={() => setAdding(true)}>
+      <button className="fab" onClick={() => setAdding({ search: '' })}>
         <span aria-hidden>＋</span> Add / Remove
       </button>
       {toast && <div className="toast" role="status">{toast}</div>}
@@ -90,6 +94,7 @@ export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: str
       {openItem && <ItemSheet item={openItem} teamId={teamId} who={who} onClose={() => setOpen(null)} />}
       {adding && (
         <PickerSheet
+          initialSearch={adding.search}
           items={items}
           teamId={teamId}
           who={who}

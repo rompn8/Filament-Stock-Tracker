@@ -148,12 +148,12 @@ await A.screenshot({ path: `${SHOTS}/5-history.png` })
 
   // search a colour across all brands
   await A.getByRole('button', { name: /Add \/ Remove/ }).click()
-  await s.getByPlaceholder(/Search brand or colour/).fill('jade white')
+  await s.getByPlaceholder(/Search brand, colour or code/).fill('jade white')
   await s.locator('.pick-list button', { hasText: 'Bambu Lab PLA Basic' }).first().click()
   await s.getByRole('button', { name: /＋ Add 1/ }).waitFor(); log('colour search jumps straight to Jade White')
   // back navigation
   await s.getByRole('button', { name: 'Back' }).click()
-  await s.getByPlaceholder(/Search brand or colour/).waitFor(); log('back button works')
+  await s.getByPlaceholder(/Search brand, colour or code/).waitFor(); log('back button works')
   await s.getByRole('button', { name: 'Cancel' }).click()
 
   // remove disabled when none in that pool
@@ -165,6 +165,15 @@ await A.screenshot({ path: `${SHOTS}/5-history.png` })
   if (!(await s.getByRole('button', { name: /Remove/ }).isDisabled())) throw new Error('remove should be disabled')
   log('remove disabled when none in that stock')
   await s.getByRole('button', { name: 'Cancel' }).click()
+
+  // stock list search understands Bambu codes, and offers a full search when nothing is in stock
+  await A.getByPlaceholder(/Search colour, brand, type or code/).fill('10100')
+  await A.locator('.items li', { hasText: 'Jade White' }).waitFor(); log('stock search finds Jade White by code 10100')
+  await A.getByPlaceholder(/Search colour, brand, type or code/).fill('10200')
+  await A.getByRole('button', { name: /Search all filaments for “10200”/ }).click()
+  await s.locator('.pick-list button', { hasText: 'Bambu Lab PLA Basic' }).filter({ hasText: /^Red/ }).waitFor(); log('no stock match → full search finds Bambu Red (10200)')
+  await s.getByRole('button', { name: 'Cancel' }).click()
+  await A.getByPlaceholder(/Search colour, brand, type or code/).fill('')
 
   // partner sees the custom colour Scott added
   await B.getByRole('button', { name: /Add \/ Remove/ }).click()

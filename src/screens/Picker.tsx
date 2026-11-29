@@ -13,6 +13,8 @@ interface Props {
   defaultPool: Pool
   onClose: () => void
   onDone: (message: string) => void
+  /** Pre-filled search on the first screen (from the stock list). */
+  initialSearch?: string
 }
 
 const RECENT_KEY = 'pf.recentLines'
@@ -35,7 +37,7 @@ function saveRecent(r: Recent) {
 
 const norm = (s: string) => s.trim().toLowerCase()
 
-export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone }: Props) {
+export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone, initialSearch = '' }: Props) {
   const custom = useCustomCatalog(teamId)
   const catalog = useMemo(() => buildCatalog(custom, items), [custom, items])
   const [history, setHistory] = useState<Step[]>(['brand'])
@@ -48,7 +50,7 @@ export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone }
   const [line, setLine] = useState<CatType | null>(null) // chosen product line
   const [newLineName, setNewLineName] = useState('') // full name while creating a new line
   const [color, setColor] = useState<CatColor | null>(null)
-  const [search, setSearch] = useState('')
+  const [search, setSearch] = useState(initialSearch)
   const [pool, setPool] = useState<Pool>(defaultPool)
   const [qty, setQty] = useState(1)
 
@@ -303,7 +305,7 @@ function BrandStep({
 
   return (
     <>
-      <SearchBox value={search} onChange={setSearch} placeholder="Search brand or colour (e.g. jade white)" />
+      <SearchBox value={search} onChange={setSearch} placeholder="Search brand, colour or code (e.g. jade white, 10100)" />
       {!q && recents.length > 0 && (
         <div className="recents">
           <h3>Recent</h3>
