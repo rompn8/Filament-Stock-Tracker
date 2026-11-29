@@ -28,6 +28,54 @@ args = ap.parse_args()
 HEX = re.compile(r"#[0-9A-F]{6}")
 out = []
 
+# ======================= Shop links (Open Filament Database purchase_links) =======================
+from urllib.parse import urlparse, urlencode, parse_qsl, urlunparse
+RESELLERS = {"3djake", "amazon", "amazon_de", "3deksperten", "beehive", "amolen_amazon"}
+
+
+def shop_url(variant_dir):
+    """Best link for one colour: the brand's own shop, 1 kg / 1.75 mm first."""
+    try:
+        sizes = json.load(open(os.path.join(variant_dir, "sizes.json")))
+    except Exception:
+        return None
+    links = []
+    for sz in sizes:
+        pref = 0 if (sz.get("filament_weight") == 1000 and sz.get("diameter") == 1.75) else 1
+        for l in sz.get("purchase_links") or []:
+            if l.get("url", "").startswith("https://"):
+                links.append((1 if l.get("store_id") in RESELLERS else 0, pref, l["url"]))
+    return sorted(links)[0][2] if links else None
+
+
+def product_page(url):
+    """Same product page without a colour pre-selected (for colours that have no link of their own)."""
+    u = urlparse(url)
+    q = [(k, v) for k, v in parse_qsl(u.query) if k.lower() not in ("variant", "id", "color", "colour")]
+    return urlunparse(u._replace(query=urlencode(q), fragment=""))
+
+
+def brand_home(folder):
+    try:
+        w = json.load(open(os.path.join(args.ofd, folder, "brand.json"))).get("website")
+        w = w[0] if isinstance(w, list) else w
+        return w if w and w.startswith("http") else None
+    except Exception:
+        return None
+
+
+bambu_links = {}
+if args.ofd:
+    for f in glob.glob(os.path.join(args.ofd, "bambu_lab", "*", "*", "filament.json")):
+        line = json.load(open(f))["name"].strip()
+        for vf in glob.glob(os.path.join(os.path.dirname(f), "*", "variant.json")):
+            v = json.load(open(vf))
+            u = shop_url(os.path.dirname(vf))
+            if u and v.get("name"):
+                key = re.sub(r"[^a-z0-9]", "", v["name"].lower().replace("grey", "gray"))
+                bambu_links[(line.lower(), key)] = u
+                bambu_links.setdefault(("*", key, line.lower()), u)
+
 # ======================= Bambu Lab (official) =======================
 GROUP_ORDER = ["PLA", "PETG", "ASA/ABS", "TPU", "PC", "PA/PET", "PPS", "Support"]
 TYPE_ORDER = ["PLA Basic", "PLA Basic Gradient", "PLA Matte", "PLA Silk+", "PLA Tough+", "PLA Translucent", "PLA Pure",
@@ -82,6 +130,9 @@ for x in official:
     if x.get("fila_color_code"): col["code"] = x["fila_color_code"]
     col["v"] = sorted(variants)
     col["id"] = x["fila_id"]
+    link = bambu_links.get((t.lower(), re.sub(r"[^a-z0-9]", "", name.lower().replace("grey", "gray")))) \
+        or bambu_links.get((x["fila_type"].lower(), re.sub(r"[^a-z0-9]", "", name.lower().replace("grey", "gray"))))
+    if link: col["u"] = link
     g = bambu_group(t)
     e = btypes.setdefault(t, {"b": "Bambu Lab", "m": g, "t": bambu_label(t, g), "n": t, "colors": []})
     if not any(c["c"].lower() == name.lower() for c in e["colors"]):
@@ -215,6 +266,8 @@ if args.ofd:
                         continue
                     col = {"c": v["name"].strip(), "h": hs[0]}
                     if len(hs) > 1: col["h2"] = hs[1]
+                    link = shop_url(os.path.dirname(vf))
+                    if link: col["u"] = link
                     cols.append(col)
                 if cols:
                     add_line(brand, MATERIAL_GROUP.get(mat_dir, mat_dir), tidy_line(d["name"], brand, prefix), cols)
@@ -258,6 +311,33 @@ for (brand, material, _), e in sorted(
     full = e["names"].most_common(1)[0][0]
     cols = sorted(e["colors"].values(), key=lambda c: c["c"].lower())
     out.append({"b": brand, "m": material, "t": label_for(full, material), "n": full, "colors": cols})
+
+# Line page = a colour's link without the colour selected; else the brand's website.
+HOMES = {"Bambu Lab": "https://store.bambulab.com/collections/filament", "3D Fillies": "https://3dfillies.com/"}
+if args.ofd:
+    for brand, folders in BRANDS:
+        if folders and brand not in HOMES:
+            HOMES[brand] = brand_home(folders[0][0])
+# 3D Fillies product pages (from the research sources; the database doesn't cover the brand).
+FILLIES = {"PLA+": "https://3dfillies.com/plaplus-filament-175mm-1kg.html", "PLA+Silk": "https://3dfillies.com/plasilk-filament-175mm-1kg.html",
+           "PLA Matte": "https://3dfillies.com/pla-matte-1-75mm.html", "PLA Chromatic": "https://3dfillies.com/chromatic-pla-1kg.html",
+           "PLAsteel": "https://3dfillies.com/plasteel-filament-175mm-1kg", "PETG": "https://3dfillies.com/petg-filament-175mm-1kg.html",
+           "ABS": "https://3dfillies.com/abs-filament-175mm-1kg.html", "Nylon": "https://3dfillies.com/nylon-1-75mm-1kg-black"}
+# Shop search for colours without their own link: Shopify stores answer /search?q=…
+SEARCH = {"3D Fillies": "https://3dfillies.com/catalogsearch/result/?q="}
+for brand in {e["b"] for e in out}:
+    origins = Counter(urlparse(c["u"]).scheme + "://" + urlparse(c["u"]).netloc for e in out if e["b"] == brand for c in e["colors"]
+                      if c.get("u") and "/products/" in c["u"] and urlparse(c["u"]).netloc not in ("www.amazon.com", "www.amazon.co.uk", "www.3djake.com"))
+    if origins and brand not in SEARCH:
+        SEARCH[brand] = origins.most_common(1)[0][0] + "/search?q="
+for e in out:
+    first = next((c["u"] for c in e["colors"] if c.get("u")), None)
+    lu = product_page(first) if first else (FILLIES.get(e["n"]) if e["b"] == "3D Fillies" else None) or HOMES.get(e["b"])
+    if lu: e["lu"] = lu
+    if SEARCH.get(e["b"]): e["sq"] = SEARCH[e["b"]]
+print("shop search:", {b: v for b, v in sorted(SEARCH.items())})
+linked = sum(1 for e in out for c in e["colors"] if c.get("u"))
+print(f"shop links: {linked} colours with their own page; {sum(1 for e in out if e.get('lu'))}/{len(out)} lines with a page")
 
 json.dump(out, open(args.out, "w"), separators=(",", ":"), ensure_ascii=False)
 per = Counter()

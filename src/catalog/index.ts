@@ -15,6 +15,8 @@ export interface CatColor {
   materialId?: string
   /** Older Bambu colour that is no longer in Bambu's current list (kept so old spools are still recognised) */
   retired?: boolean
+  /** Brand's shop page for exactly this colour */
+  url?: string
   /** Swatch colour is an estimate from the name */
   estimated?: boolean
   /** Added by your team rather than preloaded */
@@ -26,6 +28,10 @@ export interface CatType {
   label: string
   full: string
   colors: CatColor[]
+  /** Brand's page for this product line */
+  url?: string
+  /** Brand shop search prefix (append the search words) */
+  search?: string
 }
 
 /** brand → material → product lines, insertion-ordered (curated order first). */
@@ -46,7 +52,9 @@ interface Row {
   m: string
   t: string
   n: string
-  colors: { c: string; h: string; h2?: string; code?: string; v?: string[]; id?: string; est?: number; old?: number }[]
+  lu?: string
+  sq?: string
+  colors: { c: string; h: string; h2?: string; code?: string; v?: string[]; id?: string; est?: number; old?: number; u?: string }[]
 }
 
 const k = (s: string) => s.trim().toLowerCase()
@@ -93,7 +101,7 @@ export function findType(cat: Catalog, brand: string, full: string): { brand: st
   return null
 }
 
-function put(cat: Catalog, brand: string, material: string, label: string, full: string, color: CatColor) {
+function put(cat: Catalog, brand: string, material: string, label: string, full: string, color: CatColor, links: Pick<CatType, 'url' | 'search'> = {}) {
   const existing = findType(cat, brand, full)
   if (existing) {
     if (!existing.type.colors.some((c) => k(c.name) === k(color.name))) existing.type.colors.push(color)
@@ -104,14 +112,18 @@ function put(cat: Catalog, brand: string, material: string, label: string, full:
   const mats = cat.get(bk)!
   const mk = [...mats.keys()].find((m) => k(m) === k(material)) ?? material.trim()
   if (!mats.has(mk)) mats.set(mk, [])
-  mats.get(mk)!.push({ label, full: full.trim(), colors: [color] })
+  mats.get(mk)!.push({ label, full: full.trim(), colors: [color], ...links })
 }
 
 const presets: Catalog = (() => {
   const cat: Catalog = new Map()
   for (const r of data as Row[])
     for (const c of r.colors)
-      put(cat, r.b, r.m, r.t, r.n, { name: c.c, hex: c.h, hex2: c.h2, code: c.code, variants: c.v, materialId: c.id, estimated: !!c.est, retired: !!c.old })
+      put(
+        cat, r.b, r.m, r.t, r.n,
+        { name: c.c, hex: c.h, hex2: c.h2, code: c.code, variants: c.v, materialId: c.id, estimated: !!c.est, retired: !!c.old, url: c.u },
+        { url: r.lu, search: r.sq },
+      )
   return cat
 })()
 
@@ -143,4 +155,19 @@ export function typeCount(mats: Map<string, CatType[]>) {
 /** Bambu product code for a stocked filament, if it has one (lets the stock search find "10100"). */
 export function codeFor(brand: string, full: string, color: string): string | undefined {
   return findType(presets, brand, full)?.type.colors.find((c) => k(c.name) === k(color))?.code
+}
+
+/**
+ * Where "Shop" goes for a filament: the brand's page for that exact colour, else a search of the brand's shop for it,
+ * else the product line's page, else a web search.
+ */
+export function shopUrl(brand: string, full: string, color: string): string {
+  const t = findType(presets, brand, full)?.type
+  const c = t?.colors.find((x) => k(x.name) === k(color))
+  if (c?.url) return c.url
+  if (t?.search) return t.search + encodeURIComponent(`${full} ${color}`)
+  if (t?.url) return t.url
+  const brandType = [...(presets.get([...presets.keys()].find((b) => k(b) === k(brand)) ?? '')?.values() ?? [])].flat()[0]
+  if (brandType?.search) return brandType.search + encodeURIComponent(`${full} ${color}`)
+  return 'https://www.google.com/search?q=' + encodeURIComponent(`${brand} ${full} ${color} filament`)
 }

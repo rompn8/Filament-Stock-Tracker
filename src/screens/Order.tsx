@@ -2,6 +2,9 @@ import { useEffect, useMemo, useState } from 'react'
 import { receiveOrder, updateItem } from '../data'
 import { POOL_LABEL, stockState, toOrder, type Item, type Pool } from '../types'
 import { Swatch } from '../components'
+import { shopUrl } from '../catalog'
+import { isNativeApp } from '../native/nfc'
+import { openInNewTab } from '../native/openLink'
 
 const byName = (a: Item, b: Item) => a.brand.localeCompare(b.brand) || a.material.localeCompare(b.material) || a.color.localeCompare(b.color)
 const dateFmt = new Intl.DateTimeFormat(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
@@ -99,9 +102,12 @@ export function OrderScreen({ items, teamId, who }: { items: Item[]; teamId: str
                     </div>
                     <div className="order-need">
                       <b>{n}</b>
-                      <button className="btn small-btn" onClick={() => updateItem(teamId, who, i, { onOrder: (i.onOrder ?? 0) + n })}>
-                        Ordered
-                      </button>
+                      <div className="order-actions">
+                        <ShopLink item={i} />
+                        <button className="btn small-btn" onClick={() => updateItem(teamId, who, i, { onOrder: (i.onOrder ?? 0) + n })}>
+                          Ordered
+                        </button>
+                      </div>
                     </div>
                   </li>
                 )
@@ -135,5 +141,27 @@ export function OrderScreen({ items, teamId, who }: { items: Item[]; teamId: str
       )}
       {toast && <div className="toast" role="status">{toast}</div>}
     </div>
+  )
+}
+
+/** Opens the brand's page for this exact filament in a new tab. */
+function ShopLink({ item }: { item: Item }) {
+  const url = shopUrl(item.brand, item.material, item.color)
+  return (
+    <a
+      className="btn small-btn shop-btn"
+      href={url}
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={`Shop for ${item.brand} ${item.material} ${item.color} (opens in a new tab)`}
+      onClick={(e) => {
+        if (isNativeApp) {
+          e.preventDefault()
+          openInNewTab(url)
+        }
+      }}
+    >
+      Shop ↗
+    </a>
   )
 }

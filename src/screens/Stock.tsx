@@ -135,7 +135,8 @@ export function StateTag({ item }: { item: Item }) {
     <>
       {state === 'out' && <span className="state out">Out of stock</span>}
       {state === 'low' && <span className="state low">Low</span>}
-      {item.minQty ? <span className="muted">min {item.minQty}</span> : item.qty === 0 && state === 'untracked' ? <span>Out of stock</span> : null}
+      {state === 'untracked' && item.qty === 0 && <span className="state out">Out of stock</span>}
+      {item.minQty ? <span className="muted">min {item.minQty}</span> : null}
       {item.onOrder ? <span className="state ordered">{item.onOrder} on order</span> : null}
     </>
   )

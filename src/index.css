@@ -246,8 +246,8 @@ select { font: inherit; color: var(--text); background: var(--surface); border: 
 /* ---------- stage 4: minimums & ordering ---------- */
 .item-sub { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
 .state { font-weight: 700; font-size: .72rem; padding: 1px 7px; border-radius: 8px; letter-spacing: .02em; }
-.state.out { background: var(--danger); color: var(--bg); }
-.state.low { background: #e9a23b; color: #2a1a00; }
+.state.out { background: #d32f2f; color: #fff; }
+.state.low { background: #f08c00; color: #1f1200; }
 .state.ordered { background: var(--surface-2); color: var(--text); font-weight: 600; }
 .alert-banner {
   display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; width: 100%;
@@ -282,3 +282,6 @@ select { font: inherit; color: var(--text); background: var(--surface); border: 
 .strike { text-decoration: line-through; }
 .import-qty-input { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
 .import-qty-input input { width: 70px; min-height: 40px; text-align: right; }
+
+.order-actions { display: flex; gap: 6px; }
+.shop-btn { display: inline-flex; align-items: center; text-decoration: none; color: var(--accent); border-color: var(--accent); background: none; }
