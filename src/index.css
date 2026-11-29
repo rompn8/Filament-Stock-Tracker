@@ -166,3 +166,6 @@ main { flex: 1; padding-bottom: calc(76px + env(safe-area-inset-bottom)); }
 .members li:first-child { border-top: 0; }
 .tag { display: inline-block; margin-left: 6px; font-size: .7rem; padding: 1px 7px; border-radius: 10px; background: var(--surface-2); color: var(--muted); word-break: normal; }
 .form-field { display: flex; flex-direction: column; gap: 6px; font-size: .9rem; }
+.btn.google { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--surface); box-shadow: var(--shadow); }
+.divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .85rem; }
+.divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
