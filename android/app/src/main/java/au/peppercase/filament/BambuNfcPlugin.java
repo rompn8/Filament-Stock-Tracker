@@ -97,7 +97,9 @@ public class BambuNfcPlugin extends Plugin implements NfcAdapter.ReaderCallback 
             adapter.enableReaderMode(
                 activity,
                 BambuNfcPlugin.this,
-                NfcAdapter.FLAG_READER_NFC_A | NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK | NfcAdapter.FLAG_READER_NO_PLATFORM_SOUNDS,
+                // Listen for every tag type so a tag we can't read still gets a message instead of silence.
+                NfcAdapter.FLAG_READER_NFC_A | NfcAdapter.FLAG_READER_NFC_B | NfcAdapter.FLAG_READER_NFC_F
+                    | NfcAdapter.FLAG_READER_NFC_V | NfcAdapter.FLAG_READER_SKIP_NDEF_CHECK | NfcAdapter.FLAG_READER_NO_PLATFORM_SOUNDS,
                 options
             );
         });
@@ -118,19 +120,45 @@ public class BambuNfcPlugin extends Plugin implements NfcAdapter.ReaderCallback 
 
     @Override
     public void onTagDiscovered(Tag tag) {
+        String uid = hex(tag.getId());
+        String techs = techNames(tag);
+        // Tell the app a tag was seen before trying to read it (diagnostics on the Scan screen).
+        JSObject seen = new JSObject();
+        seen.put("uid", uid);
+        seen.put("techs", techs);
+        notifyListeners("tagSeen", seen);
         try {
             JSObject result = new JSObject();
-            result.put("uid", hex(tag.getId()));
+            result.put("uid", uid);
+            result.put("techs", techs);
             result.put("blocks", readBambuTag(tag));
             vibrate(40);
             notifyListeners("tag", result);
         } catch (ScanException e) {
-            JSObject err = new JSObject();
-            err.put("code", e.code);
-            err.put("message", e.getMessage());
-            vibrate(200);
-            notifyListeners("scanError", err);
+            reportError(e.code, e.getMessage(), uid, techs);
+        } catch (Exception e) {
+            // Anything unexpected (e.g. "tag is out of date" when it moves away mid-read) must not fail silently.
+            reportError("unexpected", "Couldn't read the tag (" + e.getClass().getSimpleName() + ") – try again, holding the phone still.", uid, techs);
         }
+    }
+
+    private void reportError(String code, String message, String uid, String techs) {
+        JSObject err = new JSObject();
+        err.put("code", code);
+        err.put("message", message);
+        err.put("uid", uid);
+        err.put("techs", techs);
+        vibrate(200);
+        notifyListeners("scanError", err);
+    }
+
+    private static String techNames(Tag tag) {
+        StringBuilder sb = new StringBuilder();
+        for (String t : tag.getTechList()) {
+            if (sb.length() > 0) sb.append(", ");
+            sb.append(t.substring(t.lastIndexOf('.') + 1));
+        }
+        return sb.toString();
     }
 
     private JSObject readBambuTag(Tag tag) throws ScanException {
@@ -142,7 +170,7 @@ public class BambuNfcPlugin extends Plugin implements NfcAdapter.ReaderCallback 
                 throw new ScanException("unsupported_phone",
                     "This phone's NFC chip can't read MIFARE Classic tags, which Bambu spools use.");
             }
-            throw new ScanException("not_bambu", "That isn't a Bambu Lab spool tag.");
+            throw new ScanException("not_bambu", "That tag isn't the MIFARE Classic type Bambu spools use.");
         }
         byte[] keys = deriveKeys(tag.getId());
         JSObject blocks = new JSObject();

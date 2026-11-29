@@ -241,3 +241,4 @@ div.notice { display: flex; flex-direction: column; gap: 10px; }
 .color-tile.selected { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent) inset; }
 select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; min-height: 46px; width: 100%; }
 .retired { font-size: .62rem; color: var(--muted); }
+.diag { margin: -6px 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }

@@ -9,8 +9,9 @@ export interface NfcStatus {
   mifareClassic: boolean
 }
 
-type TagEvent = { uid: string; blocks: Record<string, string> }
-type ErrorEvent = { code: string; message: string }
+type TagEvent = { uid: string; techs?: string; blocks: Record<string, string> }
+type ErrorEvent = { code: string; message: string; uid?: string; techs?: string }
+type SeenEvent = { uid: string; techs: string }
 
 interface BambuNfcPlugin {
   status(): Promise<NfcStatus>
@@ -19,6 +20,7 @@ interface BambuNfcPlugin {
   stopScan(): Promise<void>
   addListener(event: 'tag', fn: (e: TagEvent) => void): Promise<PluginListenerHandle>
   addListener(event: 'scanError', fn: (e: ErrorEvent) => void): Promise<PluginListenerHandle>
+  addListener(event: 'tagSeen', fn: (e: SeenEvent) => void): Promise<PluginListenerHandle>
 }
 
 // Development-only stand-in so the scan flow can be tested in a browser: open the dev server with ?fakenfc and call
@@ -26,10 +28,14 @@ interface BambuNfcPlugin {
 const fake = import.meta.env.DEV && typeof location !== 'undefined' && new URLSearchParams(location.search).has('fakenfc')
 
 function fakePlugin(): BambuNfcPlugin {
-  const listeners: Record<string, ((e: never) => void)[]> = { tag: [], scanError: [] }
+  const listeners: Record<string, ((e: never) => void)[]> = { tag: [], scanError: [], tagSeen: [] }
   let scanning = false
   const w = window as unknown as Record<string, unknown>
-  w.__fakeScan = (blocks: Record<string, string>) => scanning && listeners.tag.forEach((f) => f({ uid: 'FAKE', blocks } as never))
+  w.__fakeScan = (blocks: Record<string, string>) => {
+    if (!scanning) return
+    listeners.tagSeen.forEach((f) => f({ uid: (blocks[0] ?? '').slice(0, 8), techs: 'NfcA, MifareClassic' } as never))
+    listeners.tag.forEach((f) => f({ uid: 'FAKE', blocks } as never))
+  }
   w.__fakeScanError = (message: string) => scanning && listeners.scanError.forEach((f) => f({ code: 'x', message } as never))
   return {
     status: async () => ({ nfc: true, enabled: true, mifareClassic: true }),

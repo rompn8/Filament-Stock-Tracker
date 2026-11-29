@@ -29,6 +29,7 @@ export function ScanScreen({ items, teamId, who }: { items: Item[]; teamId: stri
   const [scanned, setScanned] = useState<Scanned | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [done, setDone] = useState<Done[]>([])
+  const [lastSeen, setLastSeen] = useState<{ uid: string; techs: string; at: Date; result: string } | null>(null)
 
   // Latest values for the native callbacks.
   const live = useRef({ catalog, fixes, open: false })
@@ -58,7 +59,9 @@ export function ScanScreen({ items, teamId, who }: { items: Item[]; teamId: stri
   useEffect(() => {
     if (!ready) return
     const handles: Promise<PluginListenerHandle>[] = [
+      BambuNfc.addListener('tagSeen', (e) => setLastSeen({ uid: e.uid, techs: e.techs, at: new Date(), result: 'detected…' })),
       BambuNfc.addListener('tag', (e) => {
+        setLastSeen((l) => (l ? { ...l, result: 'read OK' } : l))
         if (live.current.open) return // finish the current spool first
         const tag = parseBambuTag(Object.fromEntries(Object.entries(e.blocks).map(([k, v]) => [Number(k), v])))
         if (!isBambuTag(tag)) {
@@ -68,7 +71,10 @@ export function ScanScreen({ items, teamId, who }: { items: Item[]; teamId: stri
         setError(null)
         setScanned(resolve(tag))
       }),
-      BambuNfc.addListener('scanError', (e) => setError(e.message)),
+      BambuNfc.addListener('scanError', (e) => {
+        setError(e.message)
+        setLastSeen((l) => (l ? { ...l, result: `failed: ${e.code}` } : l))
+      }),
     ]
     void BambuNfc.startScan().catch((e: Error) => setError(e.message))
     return () => {
@@ -120,6 +126,14 @@ export function ScanScreen({ items, teamId, who }: { items: Item[]; teamId: stri
             </p>
           )}
         </>
+      )}
+
+      {ready && (
+        <p className="muted tiny center diag">
+          {lastSeen
+            ? `Last tag: ${lastSeen.uid} · ${lastSeen.techs} · ${lastSeen.result} · ${lastSeen.at.toLocaleTimeString()}`
+            : 'No tag detected yet.'}
+        </p>
       )}
 
       {done.length > 0 && (
