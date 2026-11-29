@@ -1,0 +1,114 @@
+import { useState, type FormEvent } from 'react'
+import { signOut, type User } from 'firebase/auth'
+import { auth } from '../firebase'
+import { addMember, createTeam, removeMember, renameTeam } from '../data'
+import type { Team } from '../types'
+
+/** Shown when the signed-in user isn't in any team yet. */
+export function TeamSetupScreen({ user }: { user: User }) {
+  const [name, setName] = useState('Peppercase')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+
+  async function submit(e: FormEvent) {
+    e.preventDefault()
+    setBusy(true)
+    setError(null)
+    try {
+      await createTeam(user, name)
+    } catch (err) {
+      setError((err as Error).message)
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="auth">
+      <h1>Welcome</h1>
+      <form className="card form" onSubmit={submit}>
+        <h2>Start a new inventory</h2>
+        <p className="muted">Do this once. You can then add your partner’s email so you share the same stock.</p>
+        <label>
+          Business / team name
+          <input required maxLength={60} value={name} onChange={(e) => setName(e.target.value)} />
+        </label>
+        {error && <p className="error">{error}</p>}
+        <button className="btn primary" disabled={busy}>Create inventory</button>
+      </form>
+      <div className="card form">
+        <h2>Joining someone else’s?</h2>
+        <p className="muted">
+          Ask the owner to add <b>{user.email}</b> under <i>Team</i> in their app. It will appear here automatically.
+        </p>
+        <button className="link" onClick={() => signOut(auth)}>Sign out</button>
+      </div>
+    </div>
+  )
+}
+
+export function TeamScreen({ user, team }: { user: User; team: Team }) {
+  const isOwner = team.ownerUid === user.uid
+  const [email, setEmail] = useState('')
+  const [name, setName] = useState(team.name)
+  const [msg, setMsg] = useState<string | null>(null)
+
+  function invite(e: FormEvent) {
+    e.preventDefault()
+    const who = email.trim()
+    // Not awaited: applies locally at once (and offline), syncs in the background.
+    addMember(team.id, who).catch((err) => setMsg((err as Error).message))
+    setMsg(`${who} can now create an account with this email and will see this inventory.`)
+    setEmail('')
+  }
+
+  return (
+    <div className="page">
+      <section className="card form">
+        <h2>Inventory</h2>
+        {isOwner ? (
+          <label>
+            Name
+            <input value={name} maxLength={60} onChange={(e) => setName(e.target.value)} onBlur={() => name.trim() && name !== team.name && renameTeam(team.id, name)} />
+          </label>
+        ) : (
+          <p>{team.name}</p>
+        )}
+      </section>
+
+      <section className="card form">
+        <h2>People with access</h2>
+        <ul className="members">
+          {team.memberEmails.map((m) => (
+            <li key={m}>
+              <span>
+                {m}
+                {m === team.ownerEmail && <span className="tag">owner</span>}
+                {m === user.email?.toLowerCase() && <span className="tag">you</span>}
+              </span>
+              {isOwner && m !== team.ownerEmail && (
+                <button className="link danger" onClick={() => confirm(`Remove ${m}?`) && removeMember(team.id, m)}>Remove</button>
+              )}
+            </li>
+          ))}
+        </ul>
+        {isOwner ? (
+          <form onSubmit={invite} className="row">
+            <input type="email" required placeholder="partner@email.com" value={email} onChange={(e) => setEmail(e.target.value)} />
+            <button className="btn primary">Add</button>
+          </form>
+        ) : (
+          <p className="muted">Only the owner can add or remove people.</p>
+        )}
+        {msg && <p className="muted">{msg}</p>}
+        <p className="muted small">They create their own account with that email in the app, verify it, and they’re in.</p>
+      </section>
+
+      <section className="card form">
+        <h2>Account</h2>
+        <p>Signed in as <b>{user.email}</b></p>
+        <button className="btn" onClick={() => signOut(auth)}>Sign out</button>
+      </section>
+      <p className="muted small center">Peppercase Filament · stage 1 preview</p>
+    </div>
+  )
+}

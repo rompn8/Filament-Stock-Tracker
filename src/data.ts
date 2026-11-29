@@ -1,0 +1,196 @@
+import { useEffect, useState } from 'react'
+import { onAuthStateChanged, type User } from 'firebase/auth'
+import {
+  arrayRemove,
+  arrayUnion,
+  collection,
+  doc,
+  increment,
+  limit,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+  where,
+  writeBatch,
+  deleteDoc,
+} from 'firebase/firestore'
+import { auth, db } from './firebase'
+import type { Item, LogEntry, LogSource, Pool, Team } from './types'
+import { itemLabel } from './types'
+
+const lower = (s: string) => s.trim().toLowerCase()
+
+/** onSnapshot that re-subscribes after an error (e.g. access granted a moment later). */
+function resilient(subscribe: (onError: (e: Error) => void) => () => void) {
+  let unsub = () => {}
+  let timer: ReturnType<typeof setTimeout> | undefined
+  let stopped = false
+  const start = () => {
+    unsub = subscribe((e) => {
+      console.warn('listener error, retrying', e.message)
+      if (!stopped) timer = setTimeout(start, 3000)
+    })
+  }
+  start()
+  return () => {
+    stopped = true
+    clearTimeout(timer)
+    unsub()
+  }
+}
+
+/* ---------- auth ---------- */
+
+export function useAuthUser() {
+  const [user, setUser] = useState<User | null | undefined>(undefined)
+  useEffect(() => onAuthStateChanged(auth, setUser), [])
+  return user
+}
+
+/* ---------- teams ---------- */
+
+export function useTeams(email: string | null) {
+  const [teams, setTeams] = useState<Team[] | undefined>(undefined)
+  const [error, setError] = useState<string | null>(null)
+  useEffect(() => {
+    if (!email) return
+    const q = query(collection(db, 'teams'), where('memberEmails', 'array-contains', lower(email)))
+    // Skip a brand-new team until its first save reaches the server (the rules can't see it before that).
+    const confirmed = new Set<string>()
+    return onSnapshot(
+      q,
+      { includeMetadataChanges: true },
+      (snap) => {
+        snap.docs.forEach((d) => !d.metadata.hasPendingWrites && confirmed.add(d.id))
+        setTeams(snap.docs.filter((d) => confirmed.has(d.id)).map((d) => ({ id: d.id, ...(d.data() as Omit<Team, 'id'>) })))
+      },
+      (e) => setError(e.message),
+    )
+  }, [email])
+  return { teams, error }
+}
+
+export async function createTeam(user: User, name: string) {
+  const ref = doc(collection(db, 'teams'))
+  await setDoc(ref, {
+    name: name.trim(),
+    ownerUid: user.uid,
+    ownerEmail: lower(user.email!),
+    memberEmails: [lower(user.email!)],
+    createdAt: serverTimestamp(),
+  })
+  return ref.id
+}
+
+export const addMember = (teamId: string, email: string) =>
+  updateDoc(doc(db, 'teams', teamId), { memberEmails: arrayUnion(lower(email)) })
+
+export const removeMember = (teamId: string, email: string) =>
+  updateDoc(doc(db, 'teams', teamId), { memberEmails: arrayRemove(lower(email)) })
+
+export const renameTeam = (teamId: string, name: string) => updateDoc(doc(db, 'teams', teamId), { name: name.trim() })
+
+/* ---------- items ---------- */
+
+export function useItems(teamId: string) {
+  const [items, setItems] = useState<Item[] | undefined>(undefined)
+  useEffect(
+    () =>
+      resilient((onError) =>
+        onSnapshot(
+          collection(db, 'teams', teamId, 'items'),
+          (snap) => setItems(snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Item, 'id'>) }))),
+          onError,
+        ),
+      ),
+    [teamId],
+  )
+  return items
+}
+
+/** Stable id so the same filament in the same pool is always one record (no duplicates when adding twice). */
+export function itemId(pool: Pool, brand: string, material: string, color: string) {
+  const slug = (s: string) => lower(s).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+  return [pool, slug(brand), slug(material), slug(color)].join('__')
+}
+
+export interface NewItem {
+  pool: Pool
+  brand: string
+  material: string
+  color: string
+  colorHex: string | null
+  qty: number
+  minQty: number | null
+  notes?: string
+}
+
+/**
+ * Adds stock. If the item already exists the quantity is added to it; otherwise it is created.
+ * Uses an atomic increment + merge so it is safe offline and when two people add at once.
+ * `isNew` (from the locally loaded list) decides whether colour/min/notes are written.
+ */
+export function addStock(teamId: string, who: string, n: NewItem, isNew: boolean, source: LogSource = 'manual') {
+  const id = itemId(n.pool, n.brand, n.material, n.color)
+  const batch = writeBatch(db)
+  batch.set(
+    doc(db, 'teams', teamId, 'items', id),
+    {
+      pool: n.pool,
+      brand: n.brand.trim(),
+      material: n.material.trim(),
+      color: n.color.trim(),
+      qty: increment(n.qty),
+      updatedAt: serverTimestamp(),
+      updatedBy: who,
+      ...(isNew ? { colorHex: n.colorHex, minQty: n.minQty, notes: n.notes?.trim() ?? '' } : {}),
+    },
+    { merge: true },
+  )
+  if (n.qty !== 0) batch.set(doc(collection(db, 'teams', teamId, 'log')), logFields(id, n, n.qty, source, who))
+  // Not awaited: with the offline cache the write applies locally at once and syncs when online.
+  void batch.commit()
+  return id
+}
+
+function logFields(itemId: string, i: Pick<Item, 'brand' | 'material' | 'color' | 'pool' | 'colorHex'>, delta: number, source: LogSource, who: string) {
+  return { itemId, label: itemLabel(i), pool: i.pool, colorHex: i.colorHex, delta, source, by: who, at: serverTimestamp() }
+}
+
+/** +1 / -1 (or any amount) on an existing item, with a history entry. Never goes below zero. */
+export function adjustQty(teamId: string, who: string, item: Item, delta: number, source: LogSource = 'manual') {
+  const safe = Math.max(delta, -item.qty)
+  if (safe === 0) return
+  const batch = writeBatch(db)
+  batch.update(doc(db, 'teams', teamId, 'items', item.id), { qty: increment(safe), updatedAt: serverTimestamp(), updatedBy: who })
+  batch.set(doc(collection(db, 'teams', teamId, 'log')), logFields(item.id, item, safe, source, who))
+  void batch.commit()
+}
+
+export function updateItem(teamId: string, who: string, item: Item, patch: Partial<Pick<Item, 'minQty' | 'notes' | 'colorHex'>>) {
+  void updateDoc(doc(db, 'teams', teamId, 'items', item.id), { ...patch, updatedAt: serverTimestamp(), updatedBy: who })
+}
+
+export function deleteItem(teamId: string, item: Item) {
+  void deleteDoc(doc(db, 'teams', teamId, 'items', item.id))
+}
+
+/* ---------- history ---------- */
+
+export function useLog(teamId: string, max = 200) {
+  const [log, setLog] = useState<LogEntry[] | undefined>(undefined)
+  useEffect(() => {
+    const q = query(collection(db, 'teams', teamId, 'log'), orderBy('at', 'desc'), limit(max))
+    return resilient((onError) =>
+      onSnapshot(
+        q,
+        (snap) => setLog(snap.docs.map((d) => ({ id: d.id, ...(d.data({ serverTimestamps: 'estimate' }) as Omit<LogEntry, 'id'>) }))),
+        onError,
+      ),
+    )
+  }, [teamId, max])
+  return log
+}

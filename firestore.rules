@@ -1,0 +1,51 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Signed in with a verified email address (stops someone signing up with your partner's email).
+    function verified() {
+      return request.auth != null && request.auth.token.email != null
+        && request.auth.token.email_verified == true;
+    }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function teamDoc(teamId) { return get(/databases/$(database)/documents/teams/$(teamId)).data; }
+    function isMember(teamId) { return verified() && myEmail() in teamDoc(teamId).memberEmails; }
+
+    function validItem(d) {
+      return d.pool in ['business', 'personal']
+        && d.brand is string && d.brand.size() > 0 && d.brand.size() <= 60
+        && d.material is string && d.material.size() > 0 && d.material.size() <= 60
+        && d.color is string && d.color.size() > 0 && d.color.size() <= 60
+        && d.qty is int && d.qty >= 0 && d.qty <= 100000
+        && (!('minQty' in d) || d.minQty == null || (d.minQty is int && d.minQty >= 0))
+        && (!('notes' in d) || (d.notes is string && d.notes.size() <= 1000));
+    }
+
+    match /teams/{teamId} {
+      allow read: if verified() && myEmail() in resource.data.memberEmails;
+      allow create: if verified()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.resource.data.memberEmails == [myEmail()];
+      // Only the owner manages the member list; ownership can't be transferred from the app.
+      allow update: if verified() && resource.data.ownerUid == request.auth.uid
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.ownerEmail in request.resource.data.memberEmails;
+      allow delete: if false;
+
+      match /items/{itemId} {
+        allow read: if isMember(teamId);
+        allow create, update: if isMember(teamId) && validItem(request.resource.data)
+          && (resource == null || request.resource.data.pool == resource.data.pool);
+        allow delete: if isMember(teamId);
+      }
+
+      // History is append-only.
+      match /log/{entryId} {
+        allow read: if isMember(teamId);
+        allow create: if isMember(teamId) && request.resource.data.delta is int
+          && request.resource.data.by == myEmail();
+        allow update, delete: if false;
+      }
+    }
+  }
+}
