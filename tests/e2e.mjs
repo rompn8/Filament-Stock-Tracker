@@ -113,7 +113,7 @@ await A.getByPlaceholder(/Search/).fill('black'); await A.waitForTimeout(200)
 if ((await A.locator('.items li').count()) !== 1) throw new Error('search failed'); log('pool filter + search work')
 await A.getByPlaceholder(/Search/).fill('')
 await row(A, 'Jade White').locator('.item-main').click()
-await A.getByRole('dialog').getByText('spools').waitFor(); await A.waitForTimeout(500)
+await A.getByRole('dialog').locator('.big-stepper').waitFor(); await A.waitForTimeout(500)
 await A.screenshot({ path: `${SHOTS}/3-detail.png` })
 await A.getByRole('dialog').getByRole('button', { name: 'Done' }).click()
 

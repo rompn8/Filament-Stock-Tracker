@@ -213,9 +213,9 @@ export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone, 
           onRemove={() => {
             const current = stockOf(brand, full, color.name, pool)
             if (!current) return
-            adjustQty(teamId, who, current, -qty)
+            const alert = adjustQty(teamId, who, current, -qty)
             saveRecent({ brand, full })
-            onDone(`Removed ${Math.min(qty, current.qty)} × ${color.name} (${full}) from ${POOL_LABEL[pool]}`)
+            onDone(`Removed ${Math.min(qty, current.qty)} × ${color.name} (${full}) from ${POOL_LABEL[pool]}${alert ? `. ${alert}` : ''}`)
           }}
         />
       )}

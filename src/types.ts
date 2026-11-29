@@ -21,12 +21,14 @@ export interface Item {
   colorHex: string | null
   qty: number
   minQty: number | null
+  /** Spools ordered but not yet arrived */
+  onOrder?: number
   notes: string
   updatedAt?: Timestamp
   updatedBy?: string
 }
 
-export type LogSource = 'manual' | 'rfid' | 'import' | 'edit'
+export type LogSource = 'manual' | 'rfid' | 'import' | 'edit' | 'received'
 
 export interface LogEntry {
   id: string
@@ -41,3 +43,13 @@ export interface LogEntry {
 }
 
 export const itemLabel = (i: Pick<Item, 'brand' | 'material' | 'color'>) => `${i.brand} ${i.material} – ${i.color}`
+
+/** Stock health against the minimum: out (none left), low (below minimum), ok, or untracked (no minimum set). */
+export type StockState = 'out' | 'low' | 'ok' | 'untracked'
+export function stockState(i: Pick<Item, 'qty' | 'minQty'>): StockState {
+  if (!i.minQty) return 'untracked'
+  if (i.qty <= 0) return 'out'
+  return i.qty < i.minQty ? 'low' : 'ok'
+}
+/** Spools to order to get back to the minimum, after what is already on order. */
+export const toOrder = (i: Pick<Item, 'qty' | 'minQty' | 'onOrder'>) => Math.max(0, (i.minQty ?? 0) - i.qty - (i.onOrder ?? 0))

@@ -9,8 +9,8 @@ Android (Samsung) phone, with a desktop version planned.
 |---|---|---|
 | 1 | Inventory database + login (shared team, history, offline) | Done ✅ |
 | 2 | Manual add/remove with Brand → Material → Type → Colour menus | Done ✅ |
-| 3 | Bambu Lab RFID scanning (Android app) | **Ready to test** |
-| 4 | Minimum stock levels + "need to order" alerts (import from the Peppercase spreadsheet) | |
+| 3 | Bambu Lab RFID scanning (Android app) | Done ✅ |
+| 4 | Minimum stock levels + "need to order" alerts (import from the Peppercase spreadsheet) | **Ready to test** |
 | 5 | Desktop version (Windows) | |
 
 Each stage is tested on the phone before the next one starts.
@@ -39,6 +39,17 @@ Each stage is tested on the phone before the next one starts.
 - Recent brand + type shortcuts, "in stock" badges on colours, and a confirmation message after each change.
 
 Rebuild the menus with `tools/build_catalog.py` (sources and usage are in its header).
+
+## What stage 4 adds
+
+- **Minimum to keep** and **On order** on every filament (tap it on the Stock tab).
+- Stock list shows **Out** / **Low** / min / on order, plus a banner when anything is below minimum.
+- **Order** tab (with a badge): what to order to get back to each minimum, net of what's already ordered; **Ordered**
+  moves it to "On order", **Arrived** adds it to stock. **Share list** sends a text order list (or copies it).
+- Removing a spool (button, menus or scan) that takes a colour below its minimum shows an alert straight away.
+- **Team → Import spreadsheet** reads the Peppercase inventory .xlsx (Colour / Current Stock / Order Quantity / Wishlist),
+  previews every change, then *sets* stock to the sheet's numbers. Colours in the 24-colour Peppercase range
+  (`src/peppercase.ts`) get the minimum; Siddament Matte PLA Pure White gets minimum 5.
 
 ## What stage 3 adds (Android app)
 

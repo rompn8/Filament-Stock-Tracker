@@ -211,9 +211,9 @@ function ScanResult({
   function remove() {
     const existing = stockOf(p)
     if (!existing || existing.qty === 0) return
-    adjustQty(teamId, who, existing, -1, 'rfid')
+    const alert = adjustQty(teamId, who, existing, -1, 'rfid')
     recordSpool(teamId, who, tag.trayUid, { itemId: existing.id, pool: p, label: `${full} ${colorName}`, status: 'out' })
-    onDone(`Removed ${colorName} (${full}) from ${POOL_LABEL[p]}`, hex)
+    onDone(`Removed ${colorName} (${full}) from ${POOL_LABEL[p]}${alert ? ` – ${alert}` : ''}`, hex)
   }
 
   return (

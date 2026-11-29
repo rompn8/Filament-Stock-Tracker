@@ -162,17 +162,32 @@ function logFields(itemId: string, i: Pick<Item, 'brand' | 'material' | 'color' 
   return { itemId, label: itemLabel(i), pool: i.pool, colorHex: i.colorHex, delta, source, by: who, at: serverTimestamp() }
 }
 
-/** +1 / -1 (or any amount) on an existing item, with a history entry. Never goes below zero. */
-export function adjustQty(teamId: string, who: string, item: Item, delta: number, source: LogSource = 'manual') {
+/**
+ * +1 / -1 (or any amount) on an existing item, with a history entry. Never goes below zero.
+ * Returns an alert message when this change takes the item below its minimum.
+ */
+export function adjustQty(teamId: string, who: string, item: Item, delta: number, source: LogSource = 'manual'): string | null {
   const safe = Math.max(delta, -item.qty)
-  if (safe === 0) return
+  if (safe === 0) return null
   const batch = writeBatch(db)
   batch.update(doc(db, 'teams', teamId, 'items', item.id), { qty: increment(safe), updatedAt: serverTimestamp(), updatedBy: who })
   batch.set(doc(collection(db, 'teams', teamId, 'log')), logFields(item.id, item, safe, source, who))
   void batch.commit()
+  return belowMinimumAlert(item, item.qty + safe)
 }
 
-export function updateItem(teamId: string, who: string, item: Item, patch: Partial<Pick<Item, 'minQty' | 'notes' | 'colorHex'>>) {
+export function belowMinimumAlert(item: Pick<Item, 'qty' | 'minQty' | 'color' | 'onOrder'>, newQty: number): string | null {
+  const min = item.minQty ?? 0
+  if (!min || newQty >= min || newQty >= item.qty) return null
+  const crossedOut = newQty === 0 && item.qty > 0
+  const crossedLow = item.qty >= min
+  if (!crossedOut && !crossedLow) return null
+  const state = newQty === 0 ? 'out of stock' : `low (${newQty} left, minimum ${min})`
+  const onOrder = item.onOrder ? ` ${item.onOrder} already on order.` : ' Added to the Order list.'
+  return `⚠ ${item.color} is now ${state}.${onOrder}`
+}
+
+export function updateItem(teamId: string, who: string, item: Item, patch: Partial<Pick<Item, 'minQty' | 'notes' | 'colorHex' | 'onOrder'>>) {
   void updateDoc(doc(db, 'teams', teamId, 'items', item.id), { ...patch, updatedAt: serverTimestamp(), updatedBy: who })
 }
 
@@ -287,4 +302,47 @@ export const tagFixKey = (variantId: string, colorHex: string) => `${variantId |
 
 export function saveTagFix(teamId: string, who: string, key: string, fix: Omit<TagFix, 'id'>) {
   void setDoc(doc(db, 'teams', teamId, 'tagFixes', key), { ...fix, by: who, at: serverTimestamp() })
+}
+
+/* ---------- ordering ---------- */
+
+/** Ordered spools have arrived: move them from "on order" into stock. */
+export function receiveOrder(teamId: string, who: string, item: Item, n = item.onOrder ?? 0) {
+  if (n <= 0) return
+  const batch = writeBatch(db)
+  batch.update(doc(db, 'teams', teamId, 'items', item.id), {
+    qty: increment(n),
+    onOrder: Math.max(0, (item.onOrder ?? 0) - n),
+    updatedAt: serverTimestamp(),
+    updatedBy: who,
+  })
+  batch.set(doc(collection(db, 'teams', teamId, 'log')), logFields(item.id, item, n, 'received', who))
+  void batch.commit()
+}
+
+export interface ImportRow {
+  pool: Pool
+  brand: string
+  material: string
+  color: string
+  colorHex: string | null
+  qty: number
+  minQty: number | null
+  onOrder: number
+}
+
+/** Sets stock to the imported counts (not added on top) and records the difference in History. */
+export function importStock(teamId: string, who: string, rows: ImportRow[], items: Item[]) {
+  const batch = writeBatch(db)
+  for (const r of rows) {
+    const id = itemId(r.pool, r.brand, r.material, r.color)
+    const existing = items.find((i) => i.id === id)
+    const ref = doc(db, 'teams', teamId, 'items', id)
+    const fields = { qty: r.qty, minQty: r.minQty, onOrder: r.onOrder, updatedAt: serverTimestamp(), updatedBy: who }
+    if (existing) batch.update(ref, fields)
+    else batch.set(ref, { pool: r.pool, brand: r.brand, material: r.material, color: r.color, colorHex: r.colorHex, notes: '', ...fields })
+    const delta = r.qty - (existing?.qty ?? 0)
+    if (delta !== 0) batch.set(doc(collection(db, 'teams', teamId, 'log')), logFields(id, r, delta, 'import', who))
+  }
+  return batch.commit()
 }

@@ -2,7 +2,8 @@ import { useState, type FormEvent } from 'react'
 import type { User } from 'firebase/auth'
 import { signOutEverywhere } from '../native/signout'
 import { addMember, createTeam, removeMember, renameTeam } from '../data'
-import type { Team } from '../types'
+import type { Item, Team } from '../types'
+import { ImportSheet } from './Import'
 
 /** Shown when the signed-in user isn't in any team yet. */
 export function TeamSetupScreen({ user }: { user: User }) {
@@ -46,11 +47,12 @@ export function TeamSetupScreen({ user }: { user: User }) {
   )
 }
 
-export function TeamScreen({ user, team }: { user: User; team: Team }) {
+export function TeamScreen({ user, team, items }: { user: User; team: Team; items: Item[] }) {
   const isOwner = team.ownerUid === user.uid
   const [email, setEmail] = useState('')
   const [name, setName] = useState(team.name)
   const [msg, setMsg] = useState<string | null>(null)
+  const [importing, setImporting] = useState(false)
 
   function invite(e: FormEvent) {
     e.preventDefault()
@@ -104,11 +106,18 @@ export function TeamScreen({ user, team }: { user: User; team: Team }) {
       </section>
 
       <section className="card form">
+        <h2>Import from spreadsheet</h2>
+        <p className="muted small">Set stock counts, minimums and orders from your inventory spreadsheet (.xlsx). You’ll see a preview first.</p>
+        <button className="btn" onClick={() => setImporting(true)}>Import spreadsheet…</button>
+      </section>
+      {importing && <ImportSheet items={items} teamId={team.id} who={user.email!.toLowerCase()} onClose={() => setImporting(false)} />}
+
+      <section className="card form">
         <h2>Account</h2>
         <p>Signed in as <b>{user.email}</b></p>
         <button className="btn" onClick={() => void signOutEverywhere()}>Sign out</button>
       </section>
-      <p className="muted small center">Peppercase Filament · stage 3 preview</p>
+      <p className="muted small center">Peppercase Filament · stage 4 preview</p>
     </div>
   )
 }

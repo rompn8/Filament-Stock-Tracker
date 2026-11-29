@@ -17,7 +17,8 @@ service cloud.firestore {
         && d.material is string && d.material.size() > 0 && d.material.size() <= 60
         && d.color is string && d.color.size() > 0 && d.color.size() <= 60
         && d.qty is int && d.qty >= 0 && d.qty <= 100000
-        && (!('minQty' in d) || d.minQty == null || (d.minQty is int && d.minQty >= 0))
+        && (!('minQty' in d) || d.minQty == null || (d.minQty is int && d.minQty >= 0 && d.minQty <= 10000))
+        && (!('onOrder' in d) || (d.onOrder is int && d.onOrder >= 0 && d.onOrder <= 10000))
         && (!('notes' in d) || (d.notes is string && d.notes.size() <= 1000));
     }
 

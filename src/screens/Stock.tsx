@@ -1,14 +1,13 @@
-import { useEffect, useMemo, useState } from 'react'
-import { adjustQty, deleteItem, updateItem } from '../data'
-import { POOL_LABEL, type Item, type Pool } from '../types'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { adjustQty, deleteItem, receiveOrder, updateItem } from '../data'
+import { POOL_LABEL, stockState, toOrder, type Item, type Pool } from '../types'
 import { Sheet, Swatch } from '../components'
 import { PickerSheet } from './Picker'
 import { codeFor } from '../catalog'
 
-
 type Filter = 'all' | Pool
 
-export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: string; who: string }) {
+export function StockScreen({ items, teamId, who, onShowOrders }: { items: Item[]; teamId: string; who: string; onShowOrders?: () => void }) {
   const [filter, setFilter] = useState<Filter>('all')
   const [search, setSearch] = useState('')
   const [open, setOpen] = useState<string | null>(null)
@@ -39,6 +38,11 @@ export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: str
   const searching = search.trim() !== ''
   const plural = (n: number) => `${n} spool${n === 1 ? '' : 's'}`
   const openItem = items.find((i) => i.id === open)
+  const needing = items.filter((i) => toOrder(i) > 0)
+  const remove = (i: Item) => {
+    const alert = adjustQty(teamId, who, i, -1)
+    if (alert) setToast(alert)
+  }
 
   return (
     <div className="page">
@@ -50,6 +54,15 @@ export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: str
         ))}
       </div>
       <input className="search" type="search" placeholder="Search colour, brand, type or code…" value={search} onChange={(e) => setSearch(e.target.value)} />
+      {needing.length > 0 && !searching && (
+        <button className="alert-banner" onClick={onShowOrders}>
+          <span>
+            <b>{needing.length} colour{needing.length === 1 ? '' : 's'} below minimum</b>
+            <span className="small"> · {needing.reduce((n, i) => n + toOrder(i), 0)} spools to order</span>
+          </span>
+          <span aria-hidden>›</span>
+        </button>
+      )}
       <p className="muted small" aria-live="polite">
         {searching ? `${plural(shown)} ${shown === 1 ? 'matches' : 'match'} “${search.trim()}” · ${total} in stock` : `${plural(total)} in stock`}
       </p>
@@ -74,14 +87,14 @@ export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: str
                   <Swatch hex={i.colorHex} />
                   <span className="item-text">
                     <span className="item-color">{i.color}</span>
-                    <span className="muted small">
+                    <span className="muted small item-sub">
                       {filter === 'all' && <span className={'pool ' + i.pool}>{POOL_LABEL[i.pool]}</span>}
-                      {i.qty === 0 ? 'Out of stock' : ''}
+                      <StateTag item={i} />
                     </span>
                   </span>
                 </button>
                 <div className="stepper">
-                  <button aria-label={`Remove one ${i.color}`} disabled={i.qty === 0} onClick={() => adjustQty(teamId, who, i, -1)}>−</button>
+                  <button aria-label={`Remove one ${i.color}`} disabled={i.qty === 0} onClick={() => remove(i)}>−</button>
                   <span className="qty">{i.qty}</span>
                   <button aria-label={`Add one ${i.color}`} onClick={() => adjustQty(teamId, who, i, +1)}>+</button>
                 </div>
@@ -96,7 +109,7 @@ export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: str
       </button>
       {toast && <div className="toast" role="status">{toast}</div>}
 
-      {openItem && <ItemSheet item={openItem} teamId={teamId} who={who} onClose={() => setOpen(null)} />}
+      {openItem && <ItemSheet item={openItem} teamId={teamId} who={who} onClose={() => setOpen(null)} onAlert={setToast} />}
       {adding && (
         <PickerSheet
           initialSearch={adding.search}
@@ -115,21 +128,80 @@ export function StockScreen({ items, teamId, who }: { items: Item[]; teamId: str
   )
 }
 
-function ItemSheet({ item, teamId, who, onClose }: { item: Item; teamId: string; who: string; onClose: () => void }) {
+/** "Out" / "Low" / "min 2" / "2 on order" under a filament's name. */
+export function StateTag({ item }: { item: Item }) {
+  const state = stockState(item)
+  return (
+    <>
+      {state === 'out' && <span className="state out">Out of stock</span>}
+      {state === 'low' && <span className="state low">Low</span>}
+      {item.minQty ? <span className="muted">min {item.minQty}</span> : item.qty === 0 && state === 'untracked' ? <span>Out of stock</span> : null}
+      {item.onOrder ? <span className="state ordered">{item.onOrder} on order</span> : null}
+    </>
+  )
+}
+
+function MiniStepper({ label, value, onChange, hint }: { label: string; value: number; onChange: (v: number) => void; hint?: string }) {
+  // Quick taps add up locally and are saved once you pause, so a saved value arriving mid-tapping can't undo a tap.
+  const [v, setV] = useState(value)
+  const pending = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(() => {
+    if (!pending.current) setV(value)
+  }, [value])
+  useEffect(() => () => {
+    if (pending.current) clearTimeout(pending.current)
+  }, [])
+  const set = (n: number) => {
+    setV(n)
+    if (pending.current) clearTimeout(pending.current)
+    pending.current = setTimeout(() => {
+      pending.current = null
+      onChange(n)
+    }, 500)
+  }
+  return (
+    <div className="mini-row">
+      <div className="grow">
+        <div>{label}</div>
+        {hint && <div className="muted small">{hint}</div>}
+      </div>
+      <div className="stepper">
+        <button aria-label={`${label}: one fewer`} disabled={v === 0} onClick={() => set(Math.max(0, v - 1))}>−</button>
+        <span className="qty">{v}</span>
+        <button aria-label={`${label}: one more`} onClick={() => set(v + 1)}>+</button>
+      </div>
+    </div>
+  )
+}
+
+function ItemSheet({ item, teamId, who, onClose, onAlert }: { item: Item; teamId: string; who: string; onClose: () => void; onAlert: (m: string) => void }) {
   const [notes, setNotes] = useState(item.notes)
+  const need = toOrder(item)
   return (
     <Sheet title={item.color} onClose={onClose}>
       <div className="detail-head">
         <Swatch hex={item.colorHex} size={56} />
         <div>
           <div><b>{item.brand}</b> {item.material}</div>
-          <div className="muted small">{POOL_LABEL[item.pool]} stock</div>
+          <div className="muted small item-sub">{POOL_LABEL[item.pool]} stock <StateTag item={item} /></div>
         </div>
       </div>
       <div className="big-stepper">
-        <button disabled={item.qty === 0} onClick={() => adjustQty(teamId, who, item, -1)}>−</button>
-        <div><span className="qty">{item.qty}</span><span className="muted small">spools</span></div>
+        <button disabled={item.qty === 0} onClick={() => { const a = adjustQty(teamId, who, item, -1); if (a) onAlert(a) }}>−</button>
+        <div><span className="qty">{item.qty}</span><span className="muted small">in stock</span></div>
         <button onClick={() => adjustQty(teamId, who, item, +1)}>+</button>
+      </div>
+      <div className="card mini-card">
+        <MiniStepper
+          label="Minimum to keep"
+          hint={item.minQty ? (need > 0 ? `Order ${need} to get back to ${item.minQty}` : 'Stock is at or above the minimum') : 'Not tracked – set a minimum to get order alerts'}
+          value={item.minQty ?? 0}
+          onChange={(v) => updateItem(teamId, who, item, { minQty: v || null })}
+        />
+        <MiniStepper label="On order" hint="Ordered, not arrived yet" value={item.onOrder ?? 0} onChange={(v) => updateItem(teamId, who, item, { onOrder: v })} />
+        {(item.onOrder ?? 0) > 0 && (
+          <button className="btn" onClick={() => receiveOrder(teamId, who, item)}>✓ {item.onOrder} arrived – add to stock</button>
+        )}
       </div>
       <label className="form">
         Notes

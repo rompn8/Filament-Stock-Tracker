@@ -82,3 +82,11 @@ test('RFID spool records and tag corrections: members only, validated', async ()
   await assertSucceeds(setDoc(doc(as(partner), 'teams/t1/tagFixes/A00-A0_FF6A13'), { full: 'PLA Basic', color: 'Pink' }))
   await assertFails(setDoc(doc(as(stranger), 'teams/t1/tagFixes/A00-A0_FF6A13'), { full: 'PLA Basic', color: 'Pink' }))
 })
+
+test('minimum and on-order must be whole, non-negative numbers', async () => {
+  const db = as(partner)
+  await assertSucceeds(updateDoc(doc(db, 'teams/t1/items/i1'), { minQty: 2, onOrder: 3 }))
+  await assertFails(updateDoc(doc(db, 'teams/t1/items/i1'), { onOrder: -1 }))
+  await assertFails(updateDoc(doc(db, 'teams/t1/items/i1'), { onOrder: 1.5 }))
+  await assertFails(updateDoc(doc(db, 'teams/t1/items/i1'), { minQty: -2 }))
+})

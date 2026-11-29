@@ -242,3 +242,43 @@ div.notice { display: flex; flex-direction: column; gap: 10px; }
 select { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 11px 12px; min-height: 46px; width: 100%; }
 .retired { font-size: .62rem; color: var(--muted); }
 .diag { margin: -6px 0 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+
+/* ---------- stage 4: minimums & ordering ---------- */
+.item-sub { display: inline-flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.state { font-weight: 700; font-size: .72rem; padding: 1px 7px; border-radius: 8px; letter-spacing: .02em; }
+.state.out { background: var(--danger); color: var(--bg); }
+.state.low { background: #e9a23b; color: #2a1a00; }
+.state.ordered { background: var(--surface-2); color: var(--text); font-weight: 600; }
+.alert-banner {
+  display: flex; justify-content: space-between; align-items: center; gap: 10px; text-align: left; width: 100%;
+  background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent); border-radius: var(--radius); padding: 12px 14px; font-size: .95rem;
+}
+.alert-banner b { color: var(--text); }
+.alert-banner > span:last-child { font-size: 1.4rem; line-height: 1; }
+.tabbar button { position: relative; }
+.tab-badge {
+  position: absolute; top: 4px; left: calc(50% + 8px); min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px;
+  background: var(--danger); color: #fff; font-size: .68rem; font-weight: 700; display: grid; place-items: center;
+}
+@media (prefers-color-scheme: dark) { .tab-badge { color: #1a0b08; } }
+.mini-card { display: flex; flex-direction: column; gap: 12px; padding: 12px 14px; }
+.mini-row { display: flex; align-items: center; gap: 10px; }
+.summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.summary > div { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 12px; display: flex; flex-direction: column; gap: 2px; }
+.summary b { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.section-head { display: flex; justify-content: space-between; align-items: center; }
+.order-list { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
+.order-list li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-top: 1px solid var(--border); }
+.order-list li:first-child { border-top: 0; }
+.order-need { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.order-need b { font-size: 1.3rem; font-variant-numeric: tabular-nums; }
+.small-btn { min-height: 36px; padding: 6px 12px; font-size: .85rem; }
+.file-btn { position: relative; display: grid; place-items: center; text-align: center; }
+.file-btn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.import-list li { gap: 10px; }
+.import-list input[type='checkbox'] { width: 22px; height: 22px; min-height: 0; accent-color: var(--accent); flex: none; }
+.import-qty { display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }
+.import-qty b { font-size: 1.15rem; }
+.strike { text-decoration: line-through; }
+.import-qty-input { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; }
+.import-qty-input input { width: 70px; min-height: 40px; text-align: right; }
