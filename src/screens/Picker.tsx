@@ -1,10 +1,10 @@
 import { useMemo, useState, type FormEvent } from 'react'
 import { addCatalogEntry, addStock, adjustQty, itemId, useCustomCatalog } from '../data'
-import { BAMBU, buildCatalog, type CatColor } from '../catalog'
+import { BAMBU, buildCatalog, findType, fullTypeName, typeCount, type Catalog, type CatColor, type CatType } from '../catalog'
 import { POOL_LABEL, type Item, type Pool } from '../types'
 import { Chevron, Sheet, Swatch } from '../components'
 
-type Step = 'brand' | 'type' | 'color' | 'confirm' | 'newBrand' | 'newType' | 'newColor'
+type Step = 'brand' | 'material' | 'type' | 'color' | 'confirm' | 'newBrand' | 'newMaterial' | 'newType' | 'newColor'
 
 interface Props {
   items: Item[]
@@ -15,18 +15,18 @@ interface Props {
   onDone: (message: string) => void
 }
 
-const RECENT_KEY = 'pf.recentTypes'
-interface Recent { brand: string; type: string }
+const RECENT_KEY = 'pf.recentLines'
+interface Recent { brand: string; full: string }
 function loadRecents(): Recent[] {
   try {
-    return JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]') as Recent[]
+    return (JSON.parse(localStorage.getItem(RECENT_KEY) ?? '[]') as Recent[]).filter((r) => r && r.brand && r.full)
   } catch {
     return []
   }
 }
 function saveRecent(r: Recent) {
   try {
-    const list = [r, ...loadRecents().filter((x) => x.brand !== r.brand || x.type !== r.type)].slice(0, 6)
+    const list = [r, ...loadRecents().filter((x) => x.brand !== r.brand || x.full !== r.full)].slice(0, 6)
     localStorage.setItem(RECENT_KEY, JSON.stringify(list))
   } catch {
     /* private mode – recents are just a convenience */
@@ -40,15 +40,23 @@ export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone }
   const catalog = useMemo(() => buildCatalog(custom, items), [custom, items])
   const [history, setHistory] = useState<Step[]>(['brand'])
   const step = history[history.length - 1]
-  const go = (s: Step) => setHistory((h) => [...h, s])
+  const go = (...s: Step[]) => setHistory((h) => [...h, ...s])
   const back = () => setHistory((h) => (h.length > 1 ? h.slice(0, -1) : h))
 
   const [brand, setBrand] = useState('')
-  const [type, setType] = useState('')
+  const [material, setMaterial] = useState('')
+  const [line, setLine] = useState<CatType | null>(null) // chosen product line
+  const [newLineName, setNewLineName] = useState('') // full name while creating a new line
   const [color, setColor] = useState<CatColor | null>(null)
   const [search, setSearch] = useState('')
   const [pool, setPool] = useState<Pool>(defaultPool)
   const [qty, setQty] = useState(1)
+
+  const full = line?.full ?? newLineName
+  // Always read the line from the live catalogue so colours added a moment ago (here or on another phone) show up.
+  const liveLine = (full && findType(catalog, brand, full)?.type) || line
+  const materials = catalog.get(brand) ?? new Map<string, CatType[]>()
+  const types = materials.get(material) ?? []
 
   const stockOf = (b: string, t: string, c: string, p: Pool) => items.find((i) => i.id === itemId(p, b, t, c))
   const inStock = (b: string, t: string, c: string) => (stockOf(b, t, c, 'business')?.qty ?? 0) + (stockOf(b, t, c, 'personal')?.qty ?? 0)
@@ -56,86 +64,116 @@ export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone }
   function pickBrand(b: string) {
     setBrand(b)
     setSearch('')
-    go('type')
+    go('material')
   }
-  function pickType(b: string, t: string) {
+  function pickMaterial(m: string) {
+    setMaterial(m)
+    setSearch('')
+    const list = materials.get(m) ?? []
+    // Only one line (e.g. Bambu PPS → PPS-CF): skip straight to colours.
+    if (list.length === 1) {
+      setLine(list[0])
+      go('color')
+    } else go('type')
+  }
+  function pickLine(b: string, m: string, t: CatType) {
     setBrand(b)
-    setType(t)
+    setMaterial(m)
+    setLine(t)
     setSearch('')
     go('color')
   }
   function pickColor(b: string, t: string, c: CatColor) {
-    setBrand(b)
-    setType(t)
     setColor(c)
     setQty(1)
-    // Default to the pool that already holds this filament, if only one does.
+    // Default to the stock that already holds this filament, if only one does.
     const biz = stockOf(b, t, c.name, 'business')
     const per = stockOf(b, t, c.name, 'personal')
     if (per && !biz) setPool('personal')
     else if (biz && !per) setPool('business')
     go('confirm')
   }
+  function jumpTo(b: string, t: string, c?: CatColor) {
+    const found = findType(catalog, b, t)
+    if (!found) return
+    setBrand(found.brand)
+    setMaterial(found.material)
+    setLine(found.type)
+    setSearch('')
+    if (c) pickColor(found.brand, found.type.full, c)
+    else go('color')
+  }
 
   const title =
     step === 'brand' ? 'Choose brand'
-    : step === 'type' ? brand
-    : step === 'color' ? `${brand} ${type}`
+    : step === 'material' ? brand
+    : step === 'type' ? `${brand} ${material}`
+    : step === 'color' ? `${brand} ${full}`
     : step === 'confirm' ? 'Add or remove'
     : step === 'newBrand' ? 'New brand'
-    : step === 'newType' ? `New ${brand} type`
-    : `New ${type} colour`
+    : step === 'newMaterial' ? `New ${brand} material`
+    : step === 'newType' ? `New ${material} type`
+    : `New ${full} colour`
 
   return (
     <Sheet title={title} onClose={onClose} onBack={history.length > 1 ? back : undefined} tall closeLabel="Cancel">
       {step === 'brand' && (
-        <BrandStep
-          catalog={catalog}
-          search={search}
-          setSearch={setSearch}
-          onBrand={pickBrand}
-          onType={pickType}
-          onColor={pickColor}
-          onNew={() => go('newBrand')}
-          inStock={inStock}
-        />
+        <BrandStep catalog={catalog} search={search} setSearch={setSearch} onBrand={pickBrand} onLine={(b, t) => jumpTo(b, t)} onColor={(b, t, c) => jumpTo(b, t, c)} onNew={() => go('newBrand')} inStock={inStock} />
+      )}
+
+      {step === 'material' && (
+        <ul className="pick-list">
+          {[...materials].map(([m, list]) => (
+            <li key={m}>
+              <button onClick={() => pickMaterial(m)}>
+                <span className="grow">
+                  <span className="pick-title">{m}</span>
+                  <span className="muted small clamp">{list.map((t) => t.label).join(' · ')}</span>
+                </span>
+                <span className="muted small">{list.length}</span>
+                <Chevron />
+              </button>
+            </li>
+          ))}
+          <li><button className="new" onClick={() => go('newMaterial')}>＋ New {brand} material</button></li>
+        </ul>
       )}
 
       {step === 'type' && (
         <>
-          <SearchBox value={search} onChange={setSearch} placeholder={`Search ${brand} types`} show={(catalog.get(brand)?.size ?? 0) > 8} />
+          <SearchBox value={search} onChange={setSearch} placeholder={`Search ${material} types`} show={types.length > 10} />
           <ul className="pick-list">
-            {[...(catalog.get(brand) ?? new Map<string, CatColor[]>())]
-              .filter(([t]) => norm(t).includes(norm(search)))
-              .map(([t, colors]) => (
-                <li key={t}>
-                  <button onClick={() => pickType(brand, t)}>
+            {types
+              .filter((t) => norm(t.label + ' ' + t.full).includes(norm(search)))
+              .map((t) => (
+                <li key={t.full}>
+                  <button onClick={() => pickLine(brand, material, t)}>
                     <span className="grow">
-                      <span className="pick-title">{t}</span>
+                      <span className="pick-title">{t.label}</span>
                       <span className="strip" aria-hidden>
-                        {colors.slice(0, 8).map((c) => <Swatch key={c.name} hex={c.hex} hex2={c.hex2} size={14} />)}
+                        {t.colors.slice(0, 10).map((c) => <Swatch key={c.name} hex={c.hex} hex2={c.hex2} size={14} />)}
                       </span>
                     </span>
-                    <span className="muted small">{colors.length}</span>
+                    <span className="muted small">{t.colors.length}</span>
                     <Chevron />
                   </button>
                 </li>
               ))}
-            <li><button className="new" onClick={() => go('newType')}>＋ New {brand} type</button></li>
+            <li><button className="new" onClick={() => go('newType')}>＋ New {material} type</button></li>
           </ul>
         </>
       )}
 
       {step === 'color' && (
         <>
-          <SearchBox value={search} onChange={setSearch} placeholder="Search colours" show={(catalog.get(brand)?.get(type)?.length ?? 0) > 12} />
+          <SearchBox value={search} onChange={setSearch} placeholder="Search colours" show={(liveLine?.colors.length ?? 0) > 12} />
           <div className="color-grid">
-            {(catalog.get(brand)?.get(type) ?? [])
+            {(liveLine?.colors ?? [])
               .filter((c) => norm(c.name).includes(norm(search)) || (c.code ?? '').includes(search.trim()))
               .map((c) => {
-                const n = inStock(brand, type, c.name)
+                const n = inStock(brand, full, c.name)
                 return (
-                  <button key={c.name} className="color-tile" onClick={() => pickColor(brand, type, c)}>
+                  <button key={c.name} className="color-tile" onClick={() => pickColor(brand, full, c)}>
                     <Swatch hex={c.hex} hex2={c.hex2} size={44} />
                     <span className="tile-name">{c.name}</span>
                     {c.code && <span className="muted tiny">{c.code}</span>}
@@ -148,32 +186,33 @@ export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone }
               <span className="tile-name">New colour</span>
             </button>
           </div>
+          {liveLine?.colors.some((c) => c.estimated) && <p className="muted tiny center">Swatches are approximate.</p>}
         </>
       )}
 
       {step === 'confirm' && color && (
         <Confirm
           brand={brand}
-          type={type}
+          full={full}
           color={color}
           pool={pool}
           setPool={setPool}
           qty={qty}
           setQty={setQty}
-          business={stockOf(brand, type, color.name, 'business')}
-          personal={stockOf(brand, type, color.name, 'personal')}
+          business={stockOf(brand, full, color.name, 'business')}
+          personal={stockOf(brand, full, color.name, 'personal')}
           onAdd={() => {
-            const current = stockOf(brand, type, color.name, pool)
-            addStock(teamId, who, { pool, brand, material: type, color: color.name, colorHex: color.hex, qty, minQty: null }, !current)
-            saveRecent({ brand, type })
-            onDone(`Added ${qty} × ${color.name} (${type}) to ${POOL_LABEL[pool]}`)
+            const current = stockOf(brand, full, color.name, pool)
+            addStock(teamId, who, { pool, brand, material: full, color: color.name, colorHex: color.hex, qty, minQty: null }, !current)
+            saveRecent({ brand, full })
+            onDone(`Added ${qty} × ${color.name} (${full}) to ${POOL_LABEL[pool]}`)
           }}
           onRemove={() => {
-            const current = stockOf(brand, type, color.name, pool)
+            const current = stockOf(brand, full, color.name, pool)
             if (!current) return
             adjustQty(teamId, who, current, -qty)
-            saveRecent({ brand, type })
-            onDone(`Removed ${Math.min(qty, current.qty)} × ${color.name} (${type}) from ${POOL_LABEL[pool]}`)
+            saveRecent({ brand, full })
+            onDone(`Removed ${Math.min(qty, current.qty)} × ${color.name} (${full}) from ${POOL_LABEL[pool]}`)
           }}
         />
       )}
@@ -182,32 +221,48 @@ export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone }
         <NameForm
           label="Brand name"
           placeholder="e.g. Aurarum"
+          initial={search}
           taken={(v) => [...catalog.keys()].some((b) => norm(b) === norm(v))}
           onSave={(v) => {
             setBrand(v.trim())
+            go('newMaterial')
+          }}
+        />
+      )}
+      {step === 'newMaterial' && (
+        <NameForm
+          label="Material"
+          placeholder="e.g. PLA, PETG, TPU, Nylon"
+          suggestions={['PLA', 'PETG', 'ABS', 'ASA', 'TPU', 'PC', 'PCTG', 'Nylon', 'Support'].filter((m) => !materials.has(m))}
+          taken={(v) => [...materials.keys()].some((m) => norm(m) === norm(v))}
+          onSave={(v) => {
+            setMaterial(v.trim())
             go('newType')
           }}
         />
       )}
       {step === 'newType' && (
         <NameForm
-          label="Type"
-          placeholder="e.g. PLA+, PETG, TPU 95A"
-          taken={(v) => [...(catalog.get(brand)?.keys() ?? [])].some((t) => norm(t) === norm(v))}
+          label={`${material} type`}
+          placeholder="e.g. Matte, Silk, PLA+, 95A, Standard"
+          hint={(v) => (v.trim() ? `Saved as “${fullTypeName(v, material)}”` : '')}
+          taken={(v) => types.some((t) => norm(t.label) === norm(v) || norm(t.full) === norm(fullTypeName(v, material)))}
           onSave={(v) => {
-            setType(v.trim())
+            setLine(null)
+            setNewLineName(norm(v) === 'standard' ? material : fullTypeName(v, material))
             go('newColor')
           }}
         />
       )}
       {step === 'newColor' && (
         <NewColorForm
-          taken={(v) => (catalog.get(brand)?.get(type) ?? []).some((c) => norm(c.name) === norm(v))}
+          taken={(v) => (liveLine?.colors ?? []).some((c) => norm(c.name) === norm(v))}
           onSave={(name, hex) => {
-            addCatalogEntry(teamId, who, { brand, material: type, color: name.trim(), hex })
-            // Replace the "new…" steps in the back-stack so Back returns to the colour list.
+            addCatalogEntry(teamId, who, { brand, family: material, material: full, color: name.trim(), hex })
+            // Back from the confirm screen returns to this line's colours, not the "new" forms.
             setHistory((h) => [...h.filter((s) => !s.startsWith('new')), ...(h.includes('color') ? [] : ['color' as Step])])
-            pickColor(brand, type, { name: name.trim(), hex, custom: true })
+            setLine((l) => l ?? { label: full, full, colors: [] })
+            pickColor(brand, full, { name: name.trim(), hex, custom: true })
           }}
         />
       )}
@@ -221,28 +276,29 @@ function SearchBox({ value, onChange, placeholder, show = true }: { value: strin
 }
 
 function BrandStep({
-  catalog, search, setSearch, onBrand, onType, onColor, onNew, inStock,
+  catalog, search, setSearch, onBrand, onLine, onColor, onNew, inStock,
 }: {
-  catalog: ReturnType<typeof buildCatalog>
+  catalog: Catalog
   search: string
   setSearch: (v: string) => void
   onBrand: (b: string) => void
-  onType: (b: string, t: string) => void
-  onColor: (b: string, t: string, c: CatColor) => void
+  onLine: (b: string, full: string) => void
+  onColor: (b: string, full: string, c: CatColor) => void
   onNew: () => void
   inStock: (b: string, t: string, c: string) => number
 }) {
   const q = norm(search)
-  const recents = loadRecents().filter((r) => catalog.get(r.brand)?.has(r.type))
+  const recents = loadRecents().filter((r) => findType(catalog, r.brand, r.full))
   const brands = [...catalog.keys()].filter((b) => norm(b).includes(q))
-  // Typing a colour name ("jade", "silk gold") finds it across every brand and type.
-  const colorHits = useMemo(() => {
+  // Typing a colour or line ("jade", "silk gold", "10100") finds it across every brand.
+  const hits = useMemo(() => {
     if (q.length < 3) return []
-    const hits: { b: string; t: string; c: CatColor }[] = []
-    for (const [b, types] of catalog)
-      for (const [t, colors] of types)
-        for (const c of colors) if (norm(`${c.name} ${t}`).includes(q) || c.code === q) hits.push({ b, t, c })
-    return hits.slice(0, 30)
+    const out: { b: string; t: CatType; c: CatColor }[] = []
+    for (const [b, mats] of catalog)
+      for (const types of mats.values())
+        for (const t of types)
+          for (const c of t.colors) if (norm(`${c.name} ${t.full}`).includes(q) || norm(`${t.full} ${c.name}`).includes(q) || c.code === q) out.push({ b, t, c })
+    return out.slice(0, 40)
   }, [catalog, q])
 
   return (
@@ -253,38 +309,44 @@ function BrandStep({
           <h3>Recent</h3>
           <div className="chips">
             {recents.map((r) => (
-              <button key={r.brand + r.type} className="chip" onClick={() => onType(r.brand, r.type)}>
-                {r.brand === BAMBU ? 'Bambu' : r.brand} · {r.type}
+              <button key={r.brand + r.full} className="chip" onClick={() => onLine(r.brand, r.full)}>
+                {r.brand === BAMBU ? 'Bambu' : r.brand} · {r.full}
               </button>
             ))}
           </div>
         </div>
       )}
       <ul className="pick-list">
-        {brands.map((b) => (
-          <li key={b}>
-            <button onClick={() => onBrand(b)}>
-              <span className={'grow pick-title' + (b === BAMBU ? ' strong' : '')}>{b}</span>
-              <span className="muted small">{catalog.get(b)!.size} types</span>
-              <Chevron />
-            </button>
-          </li>
-        ))}
+        {brands.map((b) => {
+          const mats = catalog.get(b)!
+          return (
+            <li key={b}>
+              <button onClick={() => onBrand(b)}>
+                <span className="grow">
+                  <span className={'pick-title' + (b === BAMBU ? ' strong' : '')}>{b}</span>
+                  <span className="muted small clamp">{[...mats.keys()].join(' · ')}</span>
+                </span>
+                <span className="muted small">{typeCount(mats)} types</span>
+                <Chevron />
+              </button>
+            </li>
+          )
+        })}
         {!q && <li><button className="new" onClick={onNew}>＋ New brand</button></li>}
       </ul>
-      {colorHits.length > 0 && (
+      {hits.length > 0 && (
         <>
           <h3>Colours</h3>
           <ul className="pick-list">
-            {colorHits.map(({ b, t, c }) => {
-              const n = inStock(b, t, c.name)
+            {hits.map(({ b, t, c }) => {
+              const n = inStock(b, t.full, c.name)
               return (
-                <li key={b + t + c.name}>
-                  <button onClick={() => onColor(b, t, c)}>
+                <li key={b + t.full + c.name}>
+                  <button onClick={() => onColor(b, t.full, c)}>
                     <Swatch hex={c.hex} hex2={c.hex2} size={28} />
                     <span className="grow">
                       <span className="pick-title">{c.name}</span>
-                      <span className="muted small">{b} {t}{n ? ` · ${n} in stock` : ''}</span>
+                      <span className="muted small">{b} {t.full}{n ? ` · ${n} in stock` : ''}</span>
                     </span>
                     <Chevron />
                   </button>
@@ -294,7 +356,7 @@ function BrandStep({
           </ul>
         </>
       )}
-      {q && brands.length === 0 && colorHits.length === 0 && (
+      {q && brands.length === 0 && hits.length === 0 && (
         <div className="empty">
           <p>Nothing matches “{search}”.</p>
           <button className="btn" onClick={onNew}>＋ Add “{search.trim()}” as a new brand</button>
@@ -305,10 +367,10 @@ function BrandStep({
 }
 
 function Confirm({
-  brand, type, color, pool, setPool, qty, setQty, business, personal, onAdd, onRemove,
+  brand, full, color, pool, setPool, qty, setQty, business, personal, onAdd, onRemove,
 }: {
   brand: string
-  type: string
+  full: string
   color: CatColor
   pool: Pool
   setPool: (p: Pool) => void
@@ -326,7 +388,7 @@ function Confirm({
         <Swatch hex={color.hex} hex2={color.hex2} size={64} />
         <div>
           <div className="confirm-color">{color.name}</div>
-          <div>{brand} {type}</div>
+          <div>{brand} {full}</div>
           {color.code && <div className="muted small">Product code {color.code}</div>}
         </div>
       </div>
@@ -362,8 +424,18 @@ function Confirm({
   )
 }
 
-function NameForm({ label, placeholder, taken, onSave }: { label: string; placeholder: string; taken: (v: string) => boolean; onSave: (v: string) => void }) {
-  const [value, setValue] = useState('')
+function NameForm({
+  label, placeholder, taken, onSave, initial = '', suggestions = [], hint,
+}: {
+  label: string
+  placeholder: string
+  taken: (v: string) => boolean
+  onSave: (v: string) => void
+  initial?: string
+  suggestions?: string[]
+  hint?: (v: string) => string
+}) {
+  const [value, setValue] = useState(initial)
   const dup = value.trim() !== '' && taken(value)
   function submit(e: FormEvent) {
     e.preventDefault()
@@ -372,6 +444,12 @@ function NameForm({ label, placeholder, taken, onSave }: { label: string; placeh
   return (
     <form className="form" onSubmit={submit}>
       <label>{label}<input autoFocus required maxLength={60} placeholder={placeholder} value={value} onChange={(e) => setValue(e.target.value)} /></label>
+      {suggestions.length > 0 && (
+        <div className="chips">
+          {suggestions.map((s) => <button type="button" key={s} className="chip" onClick={() => onSave(s)}>{s}</button>)}
+        </div>
+      )}
+      {hint && hint(value) && <p className="muted small">{hint(value)}</p>}
       {dup && <p className="error">That already exists – go back and pick it from the list.</p>}
       <button className="btn primary" disabled={!value.trim() || dup}>Next</button>
     </form>

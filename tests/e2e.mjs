@@ -45,19 +45,25 @@ await A.getByText('Start a new inventory').waitFor(); log('owner verified → te
 await A.getByRole('button', { name: 'Create inventory' }).click()
 await A.getByText('No filament yet.').waitFor(); log('team created, empty stock')
 
-/** Uses the Brand > Type > Colour picker. */
-async function add(page, { pool, brand = 'Bambu Lab', material = 'PLA Basic', color, qty, remove = false, newColor }) {
+const exact = (t) => new RegExp('^' + t.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&') + '$')
+/** Brand > Material > Type > Colour in an open picker (type step is skipped when a material has one line). */
+async function choose(page, s, { brand = 'Bambu Lab', group = 'PLA', type = 'Basic' }) {
+  await s.locator('.pick-list button').filter({ has: page.locator('.pick-title', { hasText: exact(brand) }) }).click()
+  await s.locator('.pick-list button').filter({ has: page.locator('.pick-title', { hasText: exact(group) }) }).click()
+  const t = s.locator('.pick-list button').filter({ has: page.locator('.pick-title', { hasText: exact(type) }) })
+  if (await t.count()) await t.click()
+}
+async function add(page, { pool, brand, group, type, color, qty, remove = false, newColor }) {
   await page.getByRole('button', { name: /Add \/ Remove/ }).click()
   const s = page.getByRole('dialog')
-  await s.locator('.pick-list button', { hasText: brand }).first().click()
-  await s.locator('.pick-list button').filter({ has: page.locator('.pick-title', { hasText: new RegExp('^' + material.replace(/[+]/g, '\\+') + '$') }) }).first().click()
+  await choose(page, s, { brand, group, type })
   if (newColor) {
     await s.getByRole('button', { name: /New colour/ }).click()
     await s.getByLabel('Colour name').fill(color)
     await s.locator('input[type=color]').fill(newColor)
     await s.getByRole('button', { name: 'Save colour' }).click()
   } else {
-    await s.locator('.color-tile', { has: page.locator('.tile-name', { hasText: new RegExp('^' + color + '$') }) }).click()
+    await s.locator('.color-tile', { has: page.locator('.tile-name', { hasText: exact(color) }) }).click()
   }
   if (pool === 'personal') await s.getByRole('radio', { name: 'Personal' }).click()
   if (pool === 'business') await s.getByRole('radio', { name: 'Peppercase' }).click()
@@ -68,7 +74,7 @@ async function add(page, { pool, brand = 'Bambu Lab', material = 'PLA Basic', co
 await add(A, { color: 'Jade White', qty: 3 })
 await add(A, { color: 'Black', qty: 2 })
 await add(A, { color: 'Jade White', qty: 1 }) // merges → 4
-await add(A, { pool: 'personal', brand: 'Siddament', material: 'TPU 85A', color: 'Forest Green', newColor: '#2e6b3a', qty: 1 })
+await add(A, { pool: 'personal', brand: 'Siddament', group: 'TPU', type: '85A', color: 'Forest Green', newColor: '#2e6b3a', qty: 1 })
 await A.screenshot({ path: `${SHOTS}/2b-toast.png` })
 const row = (page, color) => page.locator('.items li', { hasText: color })
 await row(A, 'Jade White').locator('.qty').filter({ hasText: '4' }).waitFor()
@@ -123,14 +129,16 @@ await A.screenshot({ path: `${SHOTS}/5-history.png` })
   // brand step with recents + screenshots of each step
   await A.getByRole('button', { name: /Add \/ Remove/ }).click()
   await s.locator('.chip', { hasText: 'Bambu · PLA Basic' }).waitFor(); log('recent picks shown')
-  await A.screenshot({ path: `${SHOTS}/6-brand.png` })
+  await A.waitForTimeout(400); await A.screenshot({ path: `${SHOTS}/6-brand.png` })
   await s.locator('.pick-list button', { hasText: 'Bambu Lab' }).click()
+  await A.screenshot({ path: `${SHOTS}/7a-material.png` })
+  await s.locator('.pick-list button').filter({ has: A.locator('.pick-title', { hasText: /^PLA$/ }) }).click()
   await A.screenshot({ path: `${SHOTS}/7-type.png` })
-  await s.locator('.pick-list button', { hasText: /^PLA Basic/ }).first().click()
-  const tiles = await s.locator('.color-tile').count(); log('Bambu PLA Basic colours in menu:', tiles - 1)
-  await s.locator('.color-tile', { hasText: 'Jade White' }).locator('.badge').waitFor(); log('in-stock badge on Jade White')
+  await s.locator('.pick-list button').filter({ has: A.locator('.pick-title', { hasText: /^Basic$/ }) }).click()
+  const tiles = await s.locator('.color-tile').count(); log('Bambu PLA > Basic colours in menu:', tiles - 1)
+  await s.locator('.color-tile', { hasText: /^Jade White/ }).locator('.badge').waitFor(); log('in-stock badge on Jade White')
   await A.screenshot({ path: `${SHOTS}/8-colours.png` })
-  await s.locator('.color-tile', { hasText: 'Jade White' }).click()
+  await s.locator('.color-tile', { hasText: /^Jade White/ }).click()
   await s.getByText('Product code 10100').waitFor(); log('Bambu product code shown')
   await s.getByRole('button', { name: 'One more' }).click()
   await A.screenshot({ path: `${SHOTS}/9-confirm.png` })
@@ -151,9 +159,8 @@ await A.screenshot({ path: `${SHOTS}/5-history.png` })
   // remove disabled when none in that pool
   await add(A, { color: 'Cyan', qty: 1 })
   await A.getByRole('button', { name: /Add \/ Remove/ }).click()
-  await s.locator('.pick-list button', { hasText: 'Bambu Lab' }).click()
-  await s.locator('.pick-list button', { hasText: /^PLA Basic/ }).first().click()
-  await s.locator('.color-tile', { hasText: 'Cyan' }).click()
+  await choose(A, s, {})
+  await s.locator('.color-tile', { hasText: /^Cyan/ }).click()
   await s.getByRole('radio', { name: 'Personal' }).click()
   if (!(await s.getByRole('button', { name: /Remove/ }).isDisabled())) throw new Error('remove should be disabled')
   log('remove disabled when none in that stock')
@@ -162,8 +169,7 @@ await A.screenshot({ path: `${SHOTS}/5-history.png` })
   // partner sees the custom colour Scott added
   await B.getByRole('button', { name: /Add \/ Remove/ }).click()
   const sb = B.getByRole('dialog')
-  await sb.locator('.pick-list button', { hasText: 'Siddament' }).click()
-  await sb.locator('.pick-list button', { hasText: /^TPU 85A/ }).click()
+  await choose(B, sb, { brand: 'Siddament', group: 'TPU', type: '85A' })
   await sb.locator('.color-tile', { hasText: 'Forest Green' }).waitFor(); log('custom colour shared with partner')
   await sb.getByRole('button', { name: 'Cancel' }).click()
 }

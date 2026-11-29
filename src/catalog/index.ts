@@ -1,4 +1,4 @@
-import bambuRaw from './bambu.json'
+import data from './catalog.json'
 import { OTHER_BRANDS } from './brands'
 import type { Item } from '../types'
 
@@ -14,56 +14,131 @@ export interface CatColor {
   variants?: string[]
   /** Bambu RFID material id, e.g. GFA00 */
   materialId?: string
+  /** Swatch colour is an estimate from the name */
+  estimated?: boolean
   /** Added by your team rather than preloaded */
   custom?: boolean
 }
 
+/** A product line, e.g. label "Matte" / full "PLA Matte". `full` is what is stored on stock items. */
+export interface CatType {
+  label: string
+  full: string
+  colors: CatColor[]
+}
+
+/** brand → material → product lines, insertion-ordered (curated order first). */
+export type Catalog = Map<string, Map<string, CatType[]>>
+
 export interface CustomEntry {
   id: string
   brand: string
+  /** Material group, e.g. PLA. Missing on entries saved before menus had materials. */
+  family?: string
   material: string
   color: string
   hex: string
 }
 
-interface BambuRow { m: string; c: string; h: string; h2?: string; code?: string; v: string[]; id: string }
-const bambu = bambuRaw as BambuRow[]
+interface Row {
+  b: string
+  m: string
+  t: string
+  n: string
+  colors: { c: string; h: string; h2?: string; code?: string; v?: string[]; id?: string; est?: number }[]
+}
 
-/** brand → type → colours, insertion-ordered (presets first, in their curated order). */
-export type Catalog = Map<string, Map<string, CatColor[]>>
+const k = (s: string) => s.trim().toLowerCase()
 
-const key = (s: string) => s.trim().toLowerCase()
+/** Best guess of the material group from a product name, for entries that don't say. */
+export function guessMaterial(name: string): string {
+  const n = name.toUpperCase()
+  if (/PETG/.test(n)) return 'PETG'
+  if (/PCTG/.test(n)) return 'PCTG'
+  if (/PLA/.test(n)) return 'PLA'
+  if (/ASA/.test(n)) return 'ASA'
+  if (/ABS/.test(n)) return 'ABS'
+  if (/TPU|TPE|FLEX|\b\d{2}A\b/.test(n)) return 'TPU'
+  if (/\bPC\b|POLYCARB/.test(n)) return 'PC'
+  if (/NYLON|\bPA\d*\b|COPA|PAHT/.test(n)) return 'Nylon'
+  if (/PVA|BVOH|SUPPORT|HIPS/.test(n)) return 'Support'
+  return 'Other'
+}
 
-function put(cat: Catalog, brand: string, type: string, color: CatColor) {
-  const bk = [...cat.keys()].find((b) => key(b) === key(brand)) ?? brand
+/** Submenu label for a product line: "Matte PLA" under PLA → "Matte"; "PLA+" stays "PLA+". */
+export function shortType(full: string, material: string): string {
+  const re = new RegExp(`(^|\\s)${material.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}(\\s|$)`, 'i')
+  const rest = full.replace(re, ' ').replace(/\s+/g, ' ').trim()
+  return rest && rest !== full ? rest : full
+}
+
+/** Full product name for a new line typed by the user: "85A" under TPU → "TPU 85A". */
+export function fullTypeName(label: string, material: string) {
+  return k(label).includes(k(material)) ? label.trim() : `${material} ${label.trim()}`
+}
+
+export function findType(cat: Catalog, brand: string, full: string): { brand: string; material: string; type: CatType } | null {
+  for (const [b, mats] of cat) {
+    if (k(b) !== k(brand)) continue
+    for (const [m, types] of mats) {
+      const type = types.find((t) => k(t.full) === k(full))
+      if (type) return { brand: b, material: m, type }
+    }
+  }
+  return null
+}
+
+function put(cat: Catalog, brand: string, material: string, label: string, full: string, color: CatColor) {
+  const existing = findType(cat, brand, full)
+  if (existing) {
+    if (!existing.type.colors.some((c) => k(c.name) === k(color.name))) existing.type.colors.push(color)
+    return
+  }
+  const bk = [...cat.keys()].find((b) => k(b) === k(brand)) ?? brand.trim()
   if (!cat.has(bk)) cat.set(bk, new Map())
-  const types = cat.get(bk)!
-  const tk = [...types.keys()].find((t) => key(t) === key(type)) ?? type
-  if (!types.has(tk)) types.set(tk, [])
-  const list = types.get(tk)!
-  if (!list.some((c) => key(c.name) === key(color.name))) list.push(color)
+  const mats = cat.get(bk)!
+  const mk = [...mats.keys()].find((m) => k(m) === k(material)) ?? material.trim()
+  if (!mats.has(mk)) mats.set(mk, [])
+  mats.get(mk)!.push({ label, full: full.trim(), colors: [color] })
 }
 
 const presets: Catalog = (() => {
   const cat: Catalog = new Map()
-  for (const r of bambu)
-    put(cat, BAMBU, r.m, { name: r.c, hex: r.h, hex2: r.h2, code: r.code, variants: r.v, materialId: r.id })
-  for (const [brand, types] of Object.entries(OTHER_BRANDS))
-    for (const [type, colors] of Object.entries(types)) for (const col of colors) put(cat, brand, type, { ...col })
+  for (const r of data as Row[])
+    for (const c of r.colors)
+      put(cat, r.b, r.m, r.t, r.n, { name: c.c, hex: c.h, hex2: c.h2, code: c.code, variants: c.v, materialId: c.id, estimated: !!c.est })
+  // Brands without researched data use the generic preset lists.
+  for (const [brand, types] of Object.entries(OTHER_BRANDS)) {
+    if ([...cat.keys()].some((b) => k(b) === k(brand))) continue
+    for (const [full, colors] of Object.entries(types)) {
+      const m = guessMaterial(full)
+      for (const col of colors) put(cat, brand, m, shortType(full, m), full, { ...col, estimated: true })
+    }
+  }
   return cat
 })()
 
+const clone = (cat: Catalog): Catalog =>
+  new Map([...cat].map(([b, mats]) => [b, new Map([...mats].map(([m, types]) => [m, types.map((t) => ({ ...t, colors: [...t.colors] }))]))]))
+
 /** Presets + the team's own additions + anything already in stock (so nothing is ever missing from the menus). */
 export function buildCatalog(custom: CustomEntry[], items: Item[]): Catalog {
-  const cat: Catalog = new Map([...presets].map(([b, t]) => [b, new Map([...t].map(([n, c]) => [n, [...c]]))]))
+  const cat = clone(presets)
   const extra = [
-    ...custom,
-    ...items.map((i) => ({ brand: i.brand, material: i.material, color: i.color, hex: i.colorHex ?? '#888888' })),
-  ].sort((a, b) => a.brand.localeCompare(b.brand) || a.material.localeCompare(b.material) || a.color.localeCompare(b.color))
-  for (const e of extra) put(cat, e.brand, e.material, { name: e.color, hex: e.hex, custom: true })
+    ...custom.map((e) => ({ brand: e.brand, family: e.family, full: e.material, color: e.color, hex: e.hex })),
+    ...items.map((i) => ({ brand: i.brand, family: undefined, full: i.material, color: i.color, hex: i.colorHex ?? '#888888' })),
+  ].sort((a, b) => a.brand.localeCompare(b.brand) || a.full.localeCompare(b.full) || a.color.localeCompare(b.color))
+  for (const e of extra) {
+    const known = findType(cat, e.brand, e.full)
+    const material = known?.material ?? e.family ?? guessMaterial(e.full)
+    const label = known?.type.label ?? shortType(e.full, material)
+    put(cat, e.brand, material, label, e.full, { name: e.color, hex: e.hex, custom: true })
+  }
   return cat
 }
 
-export function presetBrandCount() {
-  return presets.size
+export function typeCount(mats: Map<string, CatType[]>) {
+  let n = 0
+  for (const t of mats.values()) n += t.length
+  return n
 }

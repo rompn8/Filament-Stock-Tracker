@@ -219,6 +219,7 @@ export function addCatalogEntry(teamId: string, who: string, e: Omit<CustomEntry
   const id = [slug(e.brand), slug(e.material), slug(e.color)].join('__')
   void setDoc(doc(db, 'teams', teamId, 'catalog', id), {
     brand: e.brand.trim(),
+    ...(e.family ? { family: e.family.trim() } : {}),
     material: e.material.trim(),
     color: e.color.trim(),
     hex: e.hex,
