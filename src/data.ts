@@ -277,6 +277,8 @@ export function recordSpool(teamId: string, who: string, trayUid: string, s: Omi
 
 export interface TagFix {
   id: string
+  /** Set on label entries (any brand); RFID tag fixes are always Bambu Lab */
+  brand?: string
   full: string
   color: string
 }

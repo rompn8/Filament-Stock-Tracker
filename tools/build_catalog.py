@@ -48,6 +48,17 @@ def shop_url(variant_dir):
     return sorted(links)[0][2] if links else None
 
 
+def ids_for(variant_dir):
+    """Barcode numbers (EAN) and the brand's article number for one colour."""
+    try:
+        sizes = json.load(open(os.path.join(variant_dir, "sizes.json")))
+    except Exception:
+        return [], None
+    eans = sorted({str(sz["ean"]).strip() for sz in sizes if sz.get("ean")})
+    art = next((str(sz["article_number"]).strip() for sz in sizes if sz.get("article_number")), None)
+    return eans, art
+
+
 def product_page(url):
     """Same product page without a colour pre-selected (for colours that have no link of their own)."""
     u = urlparse(url)
@@ -65,16 +76,20 @@ def brand_home(folder):
 
 
 bambu_links = {}
+bambu_eans = {}
 if args.ofd:
     for f in glob.glob(os.path.join(args.ofd, "bambu_lab", "*", "*", "filament.json")):
         line = json.load(open(f))["name"].strip()
         for vf in glob.glob(os.path.join(os.path.dirname(f), "*", "variant.json")):
             v = json.load(open(vf))
             u = shop_url(os.path.dirname(vf))
+            key = re.sub(r"[^a-z0-9]", "", (v.get("name") or "").lower().replace("grey", "gray"))
             if u and v.get("name"):
-                key = re.sub(r"[^a-z0-9]", "", v["name"].lower().replace("grey", "gray"))
                 bambu_links[(line.lower(), key)] = u
                 bambu_links.setdefault(("*", key, line.lower()), u)
+            eans, _ = ids_for(os.path.dirname(vf))
+            if eans and v.get("name"):
+                bambu_eans[(line.lower(), key)] = eans
 
 # ======================= Bambu Lab (official) =======================
 GROUP_ORDER = ["PLA", "PETG", "ASA/ABS", "TPU", "PC", "PA/PET", "PPS", "Support"]
@@ -133,6 +148,9 @@ for x in official:
     link = bambu_links.get((t.lower(), re.sub(r"[^a-z0-9]", "", name.lower().replace("grey", "gray")))) \
         or bambu_links.get((x["fila_type"].lower(), re.sub(r"[^a-z0-9]", "", name.lower().replace("grey", "gray"))))
     if link: col["u"] = link
+    eans = bambu_eans.get((t.lower(), re.sub(r"[^a-z0-9]", "", name.lower().replace("grey", "gray")))) \
+        or bambu_eans.get((x["fila_type"].lower(), re.sub(r"[^a-z0-9]", "", name.lower().replace("grey", "gray"))))
+    if eans: col["e"] = eans
     g = bambu_group(t)
     e = btypes.setdefault(t, {"b": "Bambu Lab", "m": g, "t": bambu_label(t, g), "n": t, "colors": []})
     if not any(c["c"].lower() == name.lower() for c in e["colors"]):
@@ -246,7 +264,10 @@ def add_line(brand, material, name, cols):
     e = lines.setdefault(k, {"names": Counter(), "colors": {}})
     e["names"][name] += max(1, len(cols))
     for c in cols:
-        e["colors"].setdefault(c["c"].lower(), c)
+        have = e["colors"].setdefault(c["c"].lower(), c)
+        for key in ("u", "e", "a"):  # V1/V2 duplicates: keep links and codes from whichever has them
+            if key in c and key not in have:
+                have[key] = c[key]
 
 
 if args.ofd:
@@ -268,6 +289,9 @@ if args.ofd:
                     if len(hs) > 1: col["h2"] = hs[1]
                     link = shop_url(os.path.dirname(vf))
                     if link: col["u"] = link
+                    eans, art = ids_for(os.path.dirname(vf))
+                    if eans: col["e"] = eans
+                    if art: col["a"] = art
                     cols.append(col)
                 if cols:
                     add_line(brand, MATERIAL_GROUP.get(mat_dir, mat_dir), tidy_line(d["name"], brand, prefix), cols)
@@ -337,6 +361,8 @@ for e in out:
     if SEARCH.get(e["b"]): e["sq"] = SEARCH[e["b"]]
 print("shop search:", {b: v for b, v in sorted(SEARCH.items())})
 linked = sum(1 for e in out for c in e["colors"] if c.get("u"))
+print("barcodes:", sum(1 for e in out for c in e["colors"] if c.get("e")), "colours with EANs;",
+      sum(1 for e in out for c in e["colors"] if c.get("a")), "with article numbers")
 print(f"shop links: {linked} colours with their own page; {sum(1 for e in out if e.get('lu'))}/{len(out)} lines with a page")
 
 json.dump(out, open(args.out, "w"), separators=(",", ":"), ensure_ascii=False)

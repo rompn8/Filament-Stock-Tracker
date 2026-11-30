@@ -15,6 +15,8 @@ interface Props {
   onDone: (message: string) => void
   /** Pre-filled search on the first screen (from the stock list). */
   initialSearch?: string
+  /** Called with the filament chosen when stock is added or removed (e.g. to remember a scanned label). */
+  onChosen?: (brand: string, full: string, color: CatColor) => void
 }
 
 const RECENT_KEY = 'pf.recentLines'
@@ -37,7 +39,7 @@ function saveRecent(r: Recent) {
 
 const norm = (s: string) => s.trim().toLowerCase()
 
-export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone, initialSearch = '' }: Props) {
+export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone, initialSearch = '', onChosen }: Props) {
   const custom = useCustomCatalog(teamId)
   const catalog = useMemo(() => buildCatalog(custom, items), [custom, items])
   const [history, setHistory] = useState<Step[]>(['brand'])
@@ -208,6 +210,7 @@ export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone, 
             const current = stockOf(brand, full, color.name, pool)
             addStock(teamId, who, { pool, brand, material: full, color: color.name, colorHex: color.hex, qty, minQty: null }, !current)
             saveRecent({ brand, full })
+            onChosen?.(brand, full, color)
             onDone(`Added ${qty} × ${color.name} (${full}) to ${POOL_LABEL[pool]}`)
           }}
           onRemove={() => {
@@ -215,6 +218,7 @@ export function PickerSheet({ items, teamId, who, defaultPool, onClose, onDone, 
             if (!current) return
             const alert = adjustQty(teamId, who, current, -qty)
             saveRecent({ brand, full })
+            onChosen?.(brand, full, color)
             onDone(`Removed ${Math.min(qty, current.qty)} × ${color.name} (${full}) from ${POOL_LABEL[pool]}${alert ? `. ${alert}` : ''}`)
           }}
         />
@@ -369,7 +373,7 @@ function BrandStep({
   )
 }
 
-function Confirm({
+export function Confirm({
   brand, full, color, pool, setPool, qty, setQty, business, personal, onAdd, onRemove,
 }: {
   brand: string

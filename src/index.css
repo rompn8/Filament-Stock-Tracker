@@ -291,3 +291,5 @@ select { font: inherit; color: var(--text); background: var(--surface); border: 
 .to-order li { display: grid; grid-template-columns: auto 1fr auto; column-gap: 12px; row-gap: 8px; align-items: center; }
 .to-order .order-actions { grid-column: 2 / 4; justify-content: flex-end; flex-wrap: wrap; }
 .to-order .order-need { gap: 0; }
+.big-btn { min-height: 56px; font-size: 1.05rem; padding: 14px 28px; }
+.pulse.camera::after { animation: none; border: 0; }

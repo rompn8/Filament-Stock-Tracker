@@ -15,6 +15,10 @@ export interface CatColor {
   materialId?: string
   /** Older Bambu colour that is no longer in Bambu's current list (kept so old spools are still recognised) */
   retired?: boolean
+  /** Retail barcode numbers (EAN) */
+  eans?: string[]
+  /** Brand's own product/article number, e.g. Siddament 7.004 */
+  article?: string
   /** Brand's shop page for exactly this colour */
   url?: string
   /** Swatch colour is an estimate from the name */
@@ -54,7 +58,7 @@ interface Row {
   n: string
   lu?: string
   sq?: string
-  colors: { c: string; h: string; h2?: string; code?: string; v?: string[]; id?: string; est?: number; old?: number; u?: string }[]
+  colors: { c: string; h: string; h2?: string; code?: string; v?: string[]; id?: string; est?: number; old?: number; u?: string; e?: string[]; a?: string }[]
 }
 
 const k = (s: string) => s.trim().toLowerCase()
@@ -121,7 +125,7 @@ const presets: Catalog = (() => {
     for (const c of r.colors)
       put(
         cat, r.b, r.m, r.t, r.n,
-        { name: c.c, hex: c.h, hex2: c.h2, code: c.code, variants: c.v, materialId: c.id, estimated: !!c.est, retired: !!c.old, url: c.u },
+        { name: c.c, hex: c.h, hex2: c.h2, code: c.code, variants: c.v, materialId: c.id, estimated: !!c.est, retired: !!c.old, url: c.u, eans: c.e, article: c.a },
         { url: r.lu, search: r.sq },
       )
   return cat

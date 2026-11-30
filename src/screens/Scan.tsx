@@ -6,6 +6,7 @@ import { addStock, adjustQty, itemId, recordSpool, saveTagFix, tagFixKey, useCus
 import { BAMBU, buildCatalog, findType, type Catalog, type CatColor, type CatType } from '../catalog'
 import { POOL_LABEL, type Item, type Pool } from '../types'
 import { Sheet, Swatch } from '../components'
+import { LabelScan } from './LabelScan'
 
 interface Scanned {
   tag: BambuTag
@@ -55,7 +56,8 @@ export function ScanScreen({ items, teamId, who }: { items: Item[]; teamId: stri
     return () => document.removeEventListener('visibilitychange', onFocus)
   }, [refreshStatus])
 
-  const ready = !!status?.nfc && status.enabled
+  const [mode, setMode] = useState<'tag' | 'label'>('tag')
+  const ready = !!status?.nfc && status.enabled && mode === 'tag'
   useEffect(() => {
     if (!ready) return
     const handles: Promise<PluginListenerHandle>[] = [
@@ -91,20 +93,38 @@ export function ScanScreen({ items, teamId, who }: { items: Item[]; teamId: stri
 
   return (
     <div className="page scan-page">
+      <div className="seg" role="tablist" aria-label="Scan with">
+        <button role="tab" aria-selected={mode === 'tag'} className={mode === 'tag' ? 'on' : ''} onClick={() => setMode('tag')}>RFID tag</button>
+        <button role="tab" aria-selected={mode === 'label'} className={mode === 'label' ? 'on' : ''} onClick={() => setMode('label')}>Label photo</button>
+      </div>
+
+      {mode === 'label' && (
+        <LabelScan
+          catalog={catalog}
+          items={items}
+          teamId={teamId}
+          who={who}
+          fixes={fixes}
+          onDone={(text, hex) => setDone((d) => [{ key: Date.now(), text, hex }, ...d].slice(0, 30))}
+        />
+      )}
+
+      {mode === 'tag' && (
+        <>
       {status === null && <p className="muted">Starting NFC…</p>}
-      {status && !status.nfc && (
+        {status && !status.nfc && (
         <div className="card notice">
           <b>This phone has no NFC.</b>
           <p className="muted">Use Add / Remove on the Stock tab instead.</p>
         </div>
-      )}
-      {status?.nfc && !status.enabled && (
+        )}
+        {status?.nfc && !status.enabled && (
         <div className="card notice">
           <b>NFC is turned off.</b>
           <button className="btn primary" onClick={() => void BambuNfc.openNfcSettings()}>Turn on NFC</button>
         </div>
-      )}
-      {ready && (
+        )}
+        {ready && (
         <>
           <div className={'scan-target' + (error ? ' err' : '')} aria-live="polite">
             <div className="pulse" aria-hidden>
@@ -126,14 +146,17 @@ export function ScanScreen({ items, teamId, who }: { items: Item[]; teamId: stri
             </p>
           )}
         </>
-      )}
+        )}
 
-      {ready && (
+        {ready && (
         <p className="muted tiny center diag">
           {lastSeen
             ? `Last tag: ${lastSeen.uid} · ${lastSeen.techs} · ${lastSeen.result} · ${lastSeen.at.toLocaleTimeString()}`
             : 'No tag detected yet.'}
         </p>
+        )}
+
+        </>
       )}
 
       {done.length > 0 && (

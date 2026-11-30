@@ -8,6 +8,7 @@ public class MainActivity extends BridgeActivity {
     @Override
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(BambuNfcPlugin.class);
+        registerPlugin(LabelReaderPlugin.class);
         super.onCreate(savedInstanceState);
     }
 }

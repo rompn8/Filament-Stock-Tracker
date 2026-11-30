@@ -40,6 +40,15 @@ Each stage is tested on the phone before the next one starts.
 
 Rebuild the menus with `tools/build_catalog.py` (sources and usage are in its header).
 
+## Label photo scanning (Android app)
+
+- Scan tab → **Label photo**: take a photo of a box or spool label; Google ML Kit reads barcodes and text on the phone
+  (`android/.../LabelReaderPlugin.java`), and `src/native/labelMatch.ts` identifies the filament from, in order: a code
+  the team taught it, a retail barcode (EAN), Bambu's printed SKU (`A00-B9-…`, same colour code as the RFID tag),
+  Bambu's 5-digit filament code, brand article numbers (Siddament `7.004`, `C28`), then brand/type/colour words.
+- Anything not identified exactly is confirmed once (pick from the likely options or the full menus) and remembered
+  for that label's barcode/code for the whole team. Tests: `npx tsx tests/label.test.mts` (the user's real labels).
+
 ## What stage 5 adds (Windows app)
 
 - `desktop/`: an [Electron](https://www.electronjs.org) shell that opens the published web app in its own window, with

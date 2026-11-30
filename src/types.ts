@@ -30,7 +30,7 @@ export interface Item {
   updatedBy?: string
 }
 
-export type LogSource = 'manual' | 'rfid' | 'import' | 'edit' | 'received'
+export type LogSource = 'manual' | 'rfid' | 'label' | 'import' | 'edit' | 'received'
 
 export interface LogEntry {
   id: string
