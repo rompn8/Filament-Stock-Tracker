@@ -1,3 +1,4 @@
+// Published automatically by .github/workflows/firestore-rules.yml when this file changes.
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
