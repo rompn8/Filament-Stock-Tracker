@@ -1,6 +1,9 @@
 package au.peppercase.filament;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
 import android.net.Uri;
+import android.util.Base64;
 
 import java.io.File;
 
@@ -30,6 +33,26 @@ import java.util.List;
 @CapacitorPlugin(name = "LabelReader")
 public class LabelReaderPlugin extends Plugin {
 
+    /** Photo taken inside the app (JPEG, base64) – used by the in-app camera. */
+    @PluginMethod
+    public void readImage(PluginCall call) {
+        String b64 = call.getString("base64");
+        if (b64 == null || b64.isEmpty()) {
+            call.reject("No photo to read.");
+            return;
+        }
+        new Thread(() -> {
+            try {
+                byte[] bytes = Base64.decode(b64, Base64.DEFAULT);
+                Bitmap bitmap = BitmapFactory.decodeByteArray(bytes, 0, bytes.length);
+                if (bitmap == null) throw new IllegalArgumentException("not an image");
+                process(call, InputImage.fromBitmap(bitmap, 0));
+            } catch (Exception e) {
+                call.reject("Couldn't read the photo (" + e.getClass().getSimpleName() + ").");
+            }
+        }).start();
+    }
+
     @PluginMethod
     public void read(PluginCall call) {
         String path = call.getString("path");
@@ -38,12 +61,21 @@ public class LabelReaderPlugin extends Plugin {
             return;
         }
         new Thread(() -> {
-            BarcodeScanner scanner = null;
-            TextRecognizer recognizer = null;
             try {
                 // The camera plugin returns a plain file path ("/data/…/photo.jpg"); accept file:// and content:// too.
                 Uri uri = path.startsWith("/") ? Uri.fromFile(new File(path)) : Uri.parse(path);
-                InputImage image = InputImage.fromFilePath(getContext(), uri);
+                process(call, InputImage.fromFilePath(getContext(), uri));
+            } catch (Exception e) {
+                call.reject("Couldn't read the photo (" + e.getClass().getSimpleName() + ").");
+            }
+        }).start();
+    }
+
+    /** Runs barcode + text recognition on one image (call from a background thread). */
+    private void process(PluginCall call, InputImage image) {
+            BarcodeScanner scanner = null;
+            TextRecognizer recognizer = null;
+            try {
                 scanner = BarcodeScanning.getClient(new BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS).build());
                 recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
                 List<Barcode> codes = Tasks.await(scanner.process(image));
@@ -72,7 +104,6 @@ public class LabelReaderPlugin extends Plugin {
                 if (scanner != null) scanner.close();
                 if (recognizer != null) recognizer.close();
             }
-        }).start();
     }
 
     private static String formatName(int f) {

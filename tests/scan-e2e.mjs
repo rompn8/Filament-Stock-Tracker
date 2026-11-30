@@ -84,16 +84,20 @@ log('scan errors shown')
 await page.waitForTimeout(450); await page.screenshot({ path: `${SHOTS}/scan-5-session.png` })
 
 // ---- label photos (fake camera feeds what ML Kit read from the user's real labels) ----
-const label = async (read) => { await page.evaluate((r) => window.__fakeLabel(r), read); await page.getByRole('button', { name: 'Photograph a label' }).click() }
+const shutter = async () => { await page.getByRole('button', { name: 'Take photo' }).click() }
+const label = async (read) => { await page.evaluate((r) => window.__fakeLabel(r), read); await page.getByRole('button', { name: 'Photograph a label' }).click(); await shutter() }
 // Choosing the Label photo tab opens the camera immediately.
 await page.evaluate((r) => window.__fakeLabel(r), { barcodes: [{ format: 'CODE_128', value: '6975337032533' }], text: 'Bambu Lab PLA Basic\nWith Spool Blue\n10601\nSKU: A00-B9-1.75-1000-SPL' })
 await page.getByRole('tab', { name: 'Label photo' }).click()
+await page.getByRole('dialog', { name: 'Camera' }).waitFor()
+await page.waitForTimeout(300); await page.screenshot({ path: `${SHOTS}/label-0-camera.png` })
+await shutter()
 await sheet.getByText('Identified by Bambu SKU A00-B9.').waitFor()
 await sheet.locator('.confirm-color', { hasText: /^Blue$/ }).waitFor()
 await page.waitForTimeout(450); await page.screenshot({ path: `${SHOTS}/label-1-bambu.png` })
 await sheet.getByRole('button', { name: /＋ Add 1/ }).click()
 await page.locator('.log li', { hasText: 'Added 1 × Blue (PLA Basic) to Peppercase' }).waitFor()
-log('Label photo tab opens the camera at once; Bambu box label → PLA Basic Blue (SKU A00-B9) → added')
+log('Label photo tab opens the in-app camera at once; shutter → PLA Basic Blue (SKU A00-B9) shown directly → added')
 
 await label({ barcodes: [], text: 'SIDDAMENT\nPETG White\nPRINT : 210-240°C\nBED : 0-70°C\nLOT:16260710CC13\n7.003\n1.75mm 1KG' })
 await sheet.getByText('Which one is it?').waitFor()
@@ -110,13 +114,12 @@ log('same label again (only "7.003" readable) → remembered as Siddament PETG P
 await sheet.getByRole('button', { name: /Remove 1/ }).click()
 
 await label({ barcodes: [{ format: 'QR_CODE', value: 'https://e.bambulab.com/t?c=x' }], text: 'Acme Filaments Space Teal' })
-await sheet.getByText('Couldn’t match this label to a filament.').waitFor()
-await sheet.getByRole('button', { name: 'Something else…' }).click()
-await page.getByRole('dialog').getByPlaceholder(/Search brand, colour or code/).waitFor()
-log('unknown label → full Brand > Material > Type > Colour menus')
-await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
-await sheet.getByText('Couldn’t match this label to a filament.').waitFor()
-await sheet.getByRole('button', { name: 'Cancel' }).click()
+await page.getByRole('alert').getByText(/Couldn’t identify this filament/).waitFor()
+await page.waitForTimeout(300); await page.screenshot({ path: `${SHOTS}/label-3-retry.png` })
+await page.getByRole('button', { name: 'Retry' }).click()
+await page.getByRole('button', { name: 'Take photo' }).waitFor()
+log('unidentified label → Retry button → back to live camera')
+await page.getByRole('button', { name: 'Close camera' }).click()
 await page.getByRole('tab', { name: 'RFID tag' }).click()
 
 await page.getByRole('button', { name: 'Stock' }).click()

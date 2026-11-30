@@ -2,7 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { addStock, adjustQty, itemId, saveTagFix } from '../data'
 import type { Catalog, CatColor } from '../catalog'
 import { identifyLabel, learnDocId, learnKeys, type LabelMatch, type LabelRead, type LearnedLabel } from '../native/labelMatch'
-import { photographLabel } from '../native/label'
+import { readLabelImage } from '../native/label'
+import { CameraView } from './CameraView'
 import { POOL_LABEL, type Item, type Pool } from '../types'
 import { Sheet, Swatch } from '../components'
 import { Confirm, PickerSheet } from './Picker'
@@ -19,8 +20,7 @@ export function LabelScan({
   fixes: Record<string, TagFix>
   onDone: (text: string, hex: string) => void
 }) {
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [camera, setCamera] = useState(false)
   const [read, setRead] = useState<LabelRead | null>(null)
 
   const learned = useMemo(
@@ -33,22 +33,22 @@ export function LabelScan({
   useEffect(() => {
     if (started.current) return
     started.current = true
-    void shoot()
-  }, []) // eslint-disable-line react-hooks/exhaustive-deps
+    setCamera(true)
+  }, [])
 
-  async function shoot() {
-    setError(null)
-    setBusy(true)
+  /** Photo taken: show the filament if identified, otherwise return a message for the Retry screen. */
+  async function onCapture(jpeg: string): Promise<string | null> {
+    let r: LabelRead
     try {
-      const r = await photographLabel()
-      if (!r) return
-      if (!r.text.trim() && !r.barcodes.length) setError('Couldn’t read anything – get closer so the label fills the photo, and avoid glare.')
-      else setRead(r)
+      r = await readLabelImage(jpeg)
     } catch (e) {
-      setError((e as Error).message)
-    } finally {
-      setBusy(false)
+      return (e as Error).message
     }
+    if (!r.text.trim() && !r.barcodes.length) return 'Couldn’t read the label – get closer, hold steady and avoid glare.'
+    if (!identifyLabel(catalog, r, learned).length) return 'Couldn’t identify this filament – try including the barcode and the name/code.'
+    setCamera(false)
+    setRead(r)
+    return null
   }
 
   return (
@@ -60,15 +60,13 @@ export function LabelScan({
             <circle cx="12" cy="13" r="3.8" />
           </svg>
         </div>
-        <button className="btn primary big-btn" disabled={busy} onClick={() => void shoot()}>
-          {busy ? 'Reading label…' : 'Photograph a label'}
-        </button>
+        <button className="btn primary big-btn" onClick={() => setCamera(true)}>Photograph a label</button>
         <span className="muted small">
           Fill the photo with the label – the barcode and the printed name/code. Works on Bambu boxes (barcode, SKU or filament code) and
           spool stickers like Siddament’s.
         </span>
-        {error && <b className="error">{error}</b>}
       </div>
+      {camera && <CameraView onCapture={onCapture} onClose={() => setCamera(false)} />}
       {read && (
         <LabelResult
           read={read}
