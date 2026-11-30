@@ -25,9 +25,16 @@ jobs:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          PROJECT="$(python3 -c "import json;print(json.load(open('$RUNNER_TEMP/sa.json'))['project_id'])")"
+          set +e
           GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx -y firebase-tools@latest deploy --only firestore:rules \
-            --project "$(python3 -c "import json;print(json.load(open('$RUNNER_TEMP/sa.json'))['project_id'])")" --non-interactive
+            --project "$PROJECT" --non-interactive 2>&1 | tee deploy.log
+          status=${PIPESTATUS[0]}
           rm -f "$RUNNER_TEMP/sa.json"
+          if [ "$status" != "0" ]; then
+            grep -iE "error|denied|permission|not enabled|failed" deploy.log | head -15 | while IFS= read -r l; do echo "::error::$l"; done
+            exit "$status"
+          fi
       - name: Not configured
         if: env.HAS_SA != 'true'
         run: echo "::notice::Add the FIREBASE_SERVICE_ACCOUNT secret to publish rules automatically."
