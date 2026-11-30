@@ -2,6 +2,8 @@ package au.peppercase.filament;
 
 import android.net.Uri;
 
+import java.io.File;
+
 import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
@@ -39,7 +41,9 @@ public class LabelReaderPlugin extends Plugin {
             BarcodeScanner scanner = null;
             TextRecognizer recognizer = null;
             try {
-                InputImage image = InputImage.fromFilePath(getContext(), Uri.parse(path));
+                // The camera plugin returns a plain file path ("/data/…/photo.jpg"); accept file:// and content:// too.
+                Uri uri = path.startsWith("/") ? Uri.fromFile(new File(path)) : Uri.parse(path);
+                InputImage image = InputImage.fromFilePath(getContext(), uri);
                 scanner = BarcodeScanning.getClient(new BarcodeScannerOptions.Builder().setBarcodeFormats(Barcode.FORMAT_ALL_FORMATS).build());
                 recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS);
                 List<Barcode> codes = Tasks.await(scanner.process(image));
