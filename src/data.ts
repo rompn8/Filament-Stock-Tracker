@@ -348,3 +348,23 @@ export function importStock(teamId: string, who: string, rows: ImportRow[], item
   }
   return batch.commit()
 }
+
+/* ---------- ownership, leaving, deleting ---------- */
+
+export const makeOwner = (teamId: string, email: string) => updateDoc(doc(db, 'teams', teamId), { ownerEmail: lower(email) })
+
+export const leaveTeam = (teamId: string, email: string) => updateDoc(doc(db, 'teams', teamId), { memberEmails: arrayRemove(lower(email)) })
+
+/** Deletes a one-person inventory completely: every subcollection, then the team itself. */
+export async function deleteTeamCompletely(teamId: string) {
+  const { getDocs } = await import('firebase/firestore')
+  for (const sub of ['items', 'spools', 'tagFixes', 'catalog', 'log']) {
+    const snap = await getDocs(collection(db, 'teams', teamId, sub))
+    for (let i = 0; i < snap.docs.length; i += 400) {
+      const batch = writeBatch(db)
+      snap.docs.slice(i, i + 400).forEach((d) => batch.delete(d.ref))
+      await batch.commit()
+    }
+  }
+  await deleteDoc(doc(db, 'teams', teamId))
+}

@@ -14,6 +14,8 @@ concurrency:
 jobs:
   apk:
     runs-on: ubuntu-latest
+    env:
+      HAS_PLAY_KEY: ${{ secrets.PLAY_UPLOAD_KEYSTORE_B64 != '' && secrets.PLAY_UPLOAD_PASSWORD != '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -48,6 +50,32 @@ jobs:
             --title "Peppercase Filament – Android app" \
             --notes "Build ${{ github.run_number }} ($(git log -1 --format=%s)). Install: open this link on the phone, tap the .apk, allow installing from your browser." \
             --latest
+      # Google Play bundle, signed with the private upload key from the repository's secrets:
+      #   PLAY_UPLOAD_KEYSTORE_B64 (the .jks, base64) and PLAY_UPLOAD_PASSWORD
+      - name: Build Google Play bundle
+        working-directory: android
+        env:
+          UPLOAD_PASSWORD: ${{ secrets.PLAY_UPLOAD_PASSWORD }}
+          KEY_B64: ${{ secrets.PLAY_UPLOAD_KEYSTORE_B64 }}
+        run: |
+          # Always build (catches problems early); signed with the upload key only when the secrets exist.
+          if [ "$HAS_PLAY_KEY" = "true" ]; then
+            printf '%s' "$KEY_B64" | base64 -d > "$RUNNER_TEMP/upload.jks"
+            export UPLOAD_KEYSTORE="$RUNNER_TEMP/upload.jks"
+          fi
+          ./gradlew bundleRelease --no-daemon --console=plain
+          rm -f "$RUNNER_TEMP/upload.jks"
+      - name: Publish Google Play bundle
+        if: env.HAS_PLAY_KEY == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/bundle/release/app-release.aab peppercase-filament.aab
+          gh release delete play --yes --cleanup-tag || true
+          gh release create play peppercase-filament.aab \
+            --title "Peppercase Filament – Google Play bundle" \
+            --notes "Build ${{ github.run_number }} (version code ${{ github.run_number }}). Upload this .aab in Play Console → Testing → Internal testing → Create new release." \
+            --latest=false
       - name: Not published yet
         if: hashFiles('android/app/google-services.json') == ''
         run: echo "::warning::APK built but not published – add android/app/google-services.json from Firebase first."

@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import type { User } from 'firebase/auth'
 import { signOutEverywhere } from '../native/signout'
-import { addMember, createTeam, removeMember, renameTeam } from '../data'
+import { addMember, createTeam, leaveTeam, makeOwner, removeMember, renameTeam } from '../data'
+import { DeleteAccountSheet } from './DeleteAccount'
 import type { Item, Team } from '../types'
 import { ImportSheet } from './Import'
 
@@ -47,12 +48,14 @@ export function TeamSetupScreen({ user }: { user: User }) {
   )
 }
 
-export function TeamScreen({ user, team, items }: { user: User; team: Team; items: Item[] }) {
-  const isOwner = team.ownerUid === user.uid
+export function TeamScreen({ user, team, items, teams }: { user: User; team: Team; items: Item[]; teams: Team[] }) {
+  const me = user.email!.toLowerCase()
+  const isOwner = team.ownerEmail === me
   const [email, setEmail] = useState('')
   const [name, setName] = useState(team.name)
   const [msg, setMsg] = useState<string | null>(null)
   const [importing, setImporting] = useState(false)
+  const [deleting, setDeleting] = useState(false)
 
   function invite(e: FormEvent) {
     e.preventDefault()
@@ -88,7 +91,10 @@ export function TeamScreen({ user, team, items }: { user: User; team: Team; item
                 {m === user.email?.toLowerCase() && <span className="tag">you</span>}
               </span>
               {isOwner && m !== team.ownerEmail && (
-                <button className="link danger" onClick={() => confirm(`Remove ${m}?`) && removeMember(team.id, m)}>Remove</button>
+                <span className="member-actions">
+                  <button className="link" onClick={() => confirm(`Make ${m} the owner of ${team.name}? You'll stay a member but they'll manage who has access.`) && void makeOwner(team.id, m)}>Make owner</button>
+                  <button className="link danger" onClick={() => confirm(`Remove ${m}?`) && removeMember(team.id, m)}>Remove</button>
+                </span>
               )}
             </li>
           ))}
@@ -110,12 +116,20 @@ export function TeamScreen({ user, team, items }: { user: User; team: Team; item
         <p className="muted small">Set stock counts, minimums and orders from your inventory spreadsheet (.xlsx). You’ll see a preview first.</p>
         <button className="btn" onClick={() => setImporting(true)}>Import spreadsheet…</button>
       </section>
+      {deleting && <DeleteAccountSheet user={user} teams={teams} onClose={() => setDeleting(false)} />}
       {importing && <ImportSheet items={items} teamId={team.id} who={user.email!.toLowerCase()} onClose={() => setImporting(false)} />}
 
       <section className="card form">
         <h2>Account</h2>
         <p>Signed in as <b>{user.email}</b></p>
         <button className="btn" onClick={() => void signOutEverywhere()}>Sign out</button>
+        {!isOwner && (
+          <button className="link danger" onClick={() => confirm(`Leave ${team.name}? You'll lose access to its stock until the owner adds you again.`) && void leaveTeam(team.id, me)}>
+            Leave {team.name}
+          </button>
+        )}
+        <button className="link danger" onClick={() => setDeleting(true)}>Delete my account…</button>
+        <a className="link small" href="privacy.html" target="_blank" rel="noopener noreferrer">Privacy policy</a>
       </section>
       <p className="muted small center">Peppercase Filament · v1.0</p>
     </div>

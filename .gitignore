@@ -27,3 +27,4 @@ dist-ssr
 *-debug.log
 desktop/node_modules
 desktop/dist
+private/

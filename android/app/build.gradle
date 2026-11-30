@@ -26,13 +26,23 @@ android {
             keyAlias 'peppercase'
             keyPassword 'peppercase'
         }
+        // Google Play upload key: private, supplied by CI from GitHub secrets (never committed).
+        if (System.getenv("UPLOAD_KEYSTORE")) {
+            upload {
+                storeFile file(System.getenv("UPLOAD_KEYSTORE"))
+                storePassword System.getenv("UPLOAD_PASSWORD")
+                keyAlias 'upload'
+                keyPassword System.getenv("UPLOAD_PASSWORD")
+            }
+        }
     }
     buildTypes {
         debug {
             signingConfig signingConfigs.peppercase
         }
         release {
-            signingConfig signingConfigs.peppercase
+            // Play bundle → upload key; side-loaded APK → the fixed peppercase key.
+            signingConfig System.getenv("UPLOAD_KEYSTORE") ? signingConfigs.upload : signingConfigs.peppercase
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }

@@ -52,6 +52,7 @@ test('history is append-only and signed by the writer', async () => {
   await assertFails(addDoc(collection(db, 'teams/t1/log'), { itemId: 'i1', delta: -1, by: 'owner@pepper.test' }))
   await assertFails(updateDoc(ok, { delta: 5 }))
   await assertFails(deleteDoc(ok))
+  await assertFails(deleteDoc(doc(as(owner), 'teams/t1/log/' + ok.id))) // owner can't either while others are in the team
 })
 test('only the owner manages members; anyone verified can create their own team', async () => {
   await assertFails(updateDoc(doc(as(partner), 'teams/t1'), { memberEmails: arrayUnion('x@y.z') }))
@@ -89,4 +90,22 @@ test('minimum and on-order must be whole, non-negative numbers', async () => {
   await assertFails(updateDoc(doc(db, 'teams/t1/items/i1'), { onOrder: -1 }))
   await assertFails(updateDoc(doc(db, 'teams/t1/items/i1'), { onOrder: 1.5 }))
   await assertFails(updateDoc(doc(db, 'teams/t1/items/i1'), { minQty: -2 }))
+})
+
+test('ownership hand-over, leaving, and deleting a one-person inventory', async () => {
+  // a member can leave, but not remove others or change anything else
+  await assertFails(updateDoc(doc(as(partner), 'teams/t1'), { memberEmails: ['partner@pepper.test'] }))
+  await assertFails(updateDoc(doc(as(partner), 'teams/t1'), { memberEmails: ['owner@pepper.test'], name: 'Mine' }))
+  await assertFails(deleteDoc(doc(as(owner), 'teams/t1'))) // not alone yet
+  // owner hands ownership to the partner
+  await assertFails(updateDoc(doc(as(owner), 'teams/t1'), { ownerEmail: 'stranger@x.test' }))
+  await assertSucceeds(updateDoc(doc(as(owner), 'teams/t1'), { ownerEmail: 'partner@pepper.test' }))
+  await assertFails(updateDoc(doc(as(owner), 'teams/t1'), { name: 'x' })) // no longer owner
+  await assertSucceeds(updateDoc(doc(as(partner), 'teams/t1'), { name: 'Peppercase 2' })) // new owner
+  // former owner leaves
+  await assertSucceeds(updateDoc(doc(as(owner), 'teams/t1'), { memberEmails: ['partner@pepper.test'] }))
+  await assertFails(getDoc(doc(as(owner), 'teams/t1/items/i1')))
+  // sole owner can clear and delete the inventory
+  await assertSucceeds(deleteDoc(doc(as(partner), 'teams/t1/items/i1')))
+  await assertSucceeds(deleteDoc(doc(as(partner), 'teams/t1')))
 })

@@ -1,0 +1,33 @@
+# Publishes firestore.rules to Firebase whenever they change – no more pasting rules into the console.
+# Needs the repository secret FIREBASE_SERVICE_ACCOUNT (Firebase console → Project settings → Service accounts →
+# Generate new private key; paste the whole JSON file). Skips quietly when the secret isn't set.
+name: Publish database rules
+on:
+  push:
+    branches: [main]
+    paths: ['firestore.rules', '.github/workflows/firestore-rules.yml']
+  workflow_dispatch:
+jobs:
+  rules:
+    runs-on: ubuntu-latest
+    env:
+      HAS_SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        if: env.HAS_SA == 'true'
+      - uses: actions/setup-node@v4
+        if: env.HAS_SA == 'true'
+        with:
+          node-version: 22
+      - name: Deploy rules
+        if: env.HAS_SA == 'true'
+        env:
+          SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx -y firebase-tools@latest deploy --only firestore:rules \
+            --project "$(python3 -c "import json;print(json.load(open('$RUNNER_TEMP/sa.json'))['project_id'])")" --non-interactive
+          rm -f "$RUNNER_TEMP/sa.json"
+      - name: Not configured
+        if: env.HAS_SA != 'true'
+        run: echo "::notice::Add the FIREBASE_SERVICE_ACCOUNT secret to publish rules automatically."

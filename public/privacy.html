@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Privacy policy – Peppercase Filament</title>
+<style>
+  :root { --bg: #f6f4f1; --text: #1d1b19; --muted: #6f6a64; --accent: #c8321e; --card: #fff; --border: #e2ddd7; color-scheme: light; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #151413; --text: #f1eeea; --muted: #a59f98; --accent: #ef5a43; --card: #201e1c; --border: #36332f; color-scheme: dark; } }
+  body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; }
+  main { max-width: 720px; margin: 0 auto; padding: 32px 16px 64px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 28px 0 6px; }
+  p, li { color: var(--text); }
+  .muted { color: var(--muted); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 4px 18px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Privacy policy</h1>
+  <p class="muted">Peppercase Filament · last updated 30 November 2026</p>
+
+  <p>Peppercase Filament is a private stock-keeping app for 3D-printing filament, used by the Peppercase team and the people
+  they invite. This page explains what the app stores, why, and how to delete it.</p>
+
+  <h2>What the app stores</h2>
+  <div class="card">
+    <ul>
+      <li><b>Your account</b>: your email address, and your name and profile picture if you sign in with Google. Used to sign you in
+        and to show who made each stock change.</li>
+      <li><b>Your inventory</b>: the filaments you track (brand, type, colour), quantities, minimum levels, orders, notes and shop links,
+        plus a history of changes (what changed, by whom, when).</li>
+      <li><b>Spool and label identifiers</b>: the ID of a Bambu Lab spool's RFID tag and the barcodes/product codes on labels you scan,
+        so the app can recognise the same spool or label again. These identify filament products, not people.</li>
+    </ul>
+  </div>
+
+  <h2>What the app does not do</h2>
+  <ul>
+    <li><b>Photos stay on your phone.</b> When you scan a label, the photo is read on the device (Google ML Kit) and then discarded – it
+      is never uploaded or saved.</li>
+    <li>NFC is only used to read filament spool tags while the Scan screen is open.</li>
+    <li>No advertising, no analytics or tracking, and no selling or sharing of your data.</li>
+  </ul>
+
+  <h2>Where it's kept and who can see it</h2>
+  <p>Data is stored with Google Firebase (Firebase Authentication and Cloud Firestore) and sent over encrypted connections. Security rules
+  only let signed-in, email-verified members of an inventory read or change it. The team owner chooses who is a member. The app's web
+  version is hosted on GitHub Pages.</p>
+
+  <h2>Deleting your account and data</h2>
+  <p>In the app, open <b>Team → Delete my account</b>. This deletes your sign-in immediately. If you are the only member of an inventory,
+  that inventory and all its stock, history and scan records are deleted too. If others use the inventory, you are removed from it and
+  the team's shared stock and history (including entries showing your email) stay with the team.</p>
+  <p>If you can't open the app, ask the inventory owner to remove you, or contact the developer at the email address on the Google Play
+  listing and your account and data will be deleted within 30 days.</p>
+
+  <h2>Children</h2>
+  <p>The app is a business tool and isn't directed at children under 13.</p>
+
+  <h2>Changes</h2>
+  <p>If this policy changes, the date at the top is updated.</p>
+</main>
+</body>
+</html>

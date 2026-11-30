@@ -40,12 +40,12 @@ function Signed({ user }: { user: User }) {
   if (error) return <div className="auth"><p className="error">Couldn’t load your inventory: {error}</p></div>
   if (!teams) return <Splash />
   if (teams.length === 0) return <TeamSetupScreen user={user} />
-  return <Main user={user} team={teams[0]} />
+  return <Main user={user} team={teams[0]} teams={teams} />
 }
 
 type Tab = 'stock' | 'order' | 'scan' | 'history' | 'team'
 
-function Main({ user, team }: { user: User; team: Team }) {
+function Main({ user, team, teams }: { user: User; team: Team; teams: Team[] }) {
   const [tab, setTab] = useState<Tab>('stock')
   const items = useItems(team.id)
   const who = user.email!.toLowerCase()
@@ -60,7 +60,7 @@ function Main({ user, team }: { user: User; team: Team }) {
         {tab === 'order' && (items ? <OrderScreen items={items} teamId={team.id} who={who} /> : <p className="page muted">Loading…</p>)}
         {tab === 'scan' && (items ? <ScanScreen items={items} teamId={team.id} who={who} /> : <p className="page muted">Loading…</p>)}
         {tab === 'history' && <HistoryScreen teamId={team.id} />}
-        {tab === 'team' && <TeamScreen user={user} team={team} items={items ?? []} />}
+        {tab === 'team' && <TeamScreen user={user} team={team} items={items ?? []} teams={teams} />}
       </main>
       <nav className="tabbar">
         <TabButton id="stock" tab={tab} setTab={setTab} label="Stock" icon={<path d="M4 6h16M4 12h16M4 18h16" />} />
