@@ -84,15 +84,16 @@ log('scan errors shown')
 await page.waitForTimeout(450); await page.screenshot({ path: `${SHOTS}/scan-5-session.png` })
 
 // ---- label photos (fake camera feeds what ML Kit read from the user's real labels) ----
-await page.getByRole('tab', { name: 'Label photo' }).click()
 const label = async (read) => { await page.evaluate((r) => window.__fakeLabel(r), read); await page.getByRole('button', { name: 'Photograph a label' }).click() }
-await label({ barcodes: [{ format: 'CODE_128', value: '6975337032533' }], text: 'Bambu Lab PLA Basic\nWith Spool Blue\n10601\nSKU: A00-B9-1.75-1000-SPL' })
+// Choosing the Label photo tab opens the camera immediately.
+await page.evaluate((r) => window.__fakeLabel(r), { barcodes: [{ format: 'CODE_128', value: '6975337032533' }], text: 'Bambu Lab PLA Basic\nWith Spool Blue\n10601\nSKU: A00-B9-1.75-1000-SPL' })
+await page.getByRole('tab', { name: 'Label photo' }).click()
 await sheet.getByText('Identified by Bambu SKU A00-B9.').waitFor()
 await sheet.locator('.confirm-color', { hasText: /^Blue$/ }).waitFor()
 await page.waitForTimeout(450); await page.screenshot({ path: `${SHOTS}/label-1-bambu.png` })
 await sheet.getByRole('button', { name: /＋ Add 1/ }).click()
 await page.locator('.log li', { hasText: 'Added 1 × Blue (PLA Basic) to Peppercase' }).waitFor()
-log('Bambu box label → PLA Basic Blue (SKU A00-B9) → added')
+log('Label photo tab opens the camera at once; Bambu box label → PLA Basic Blue (SKU A00-B9) → added')
 
 await label({ barcodes: [], text: 'SIDDAMENT\nPETG White\nPRINT : 210-240°C\nBED : 0-70°C\nLOT:16260710CC13\n7.003\n1.75mm 1KG' })
 await sheet.getByText('Which one is it?').waitFor()

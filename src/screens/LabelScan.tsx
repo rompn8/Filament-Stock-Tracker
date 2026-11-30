@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { addStock, adjustQty, itemId, saveTagFix } from '../data'
 import type { Catalog, CatColor } from '../catalog'
 import { identifyLabel, learnDocId, learnKeys, type LabelMatch, type LabelRead, type LearnedLabel } from '../native/labelMatch'
@@ -27,6 +27,14 @@ export function LabelScan({
     () => Object.fromEntries(Object.entries(fixes).filter(([k, f]) => k.startsWith('label_') && f.brand).map(([k, f]) => [k, f as LearnedLabel])),
     [fixes],
   )
+
+  // Choosing "Label photo" opens the camera straight away (like the RFID reader being instantly ready).
+  const started = useRef(false)
+  useEffect(() => {
+    if (started.current) return
+    started.current = true
+    void shoot()
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   async function shoot() {
     setError(null)
