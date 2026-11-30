@@ -25,14 +25,13 @@ jobs:
           SA: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
         run: |
           printf '%s' "$SA" > "$RUNNER_TEMP/sa.json"
-          PROJECT="$(python3 -c "import json;print(json.load(open('$RUNNER_TEMP/sa.json'))['project_id'])")"
+          npm install --no-save --no-package-lock firebase-admin@13 >/dev/null 2>&1
           set +e
-          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" npx -y firebase-tools@latest deploy --only firestore:rules \
-            --project "$PROJECT" --non-interactive 2>&1 | tee deploy.log
+          GOOGLE_APPLICATION_CREDENTIALS="$RUNNER_TEMP/sa.json" node tools/publish-rules.mjs 2>&1 | tee deploy.log
           status=${PIPESTATUS[0]}
           rm -f "$RUNNER_TEMP/sa.json"
           if [ "$status" != "0" ]; then
-            grep -iE "error|denied|permission|not enabled|failed" deploy.log | head -15 | while IFS= read -r l; do echo "::error::$l"; done
+            grep -iE "error|denied|permission|invalid|failed" deploy.log | head -15 | while IFS= read -r l; do echo "::error::$l"; done
             exit "$status"
           fi
       - name: Not configured
