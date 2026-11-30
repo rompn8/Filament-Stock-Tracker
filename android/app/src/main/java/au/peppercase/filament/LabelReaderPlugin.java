@@ -58,7 +58,12 @@ public class LabelReaderPlugin extends Plugin {
                 result.put("text", text.getText());
                 call.resolve(result);
             } catch (Exception e) {
-                call.reject("Couldn't read the photo (" + e.getClass().getSimpleName() + ").");
+                String msg = String.valueOf(e.getMessage());
+                if (msg.contains("download") || msg.contains("Waiting for")) {
+                    call.reject("The label reader is still being set up by Google Play services – try again in a minute (needs internet once).");
+                } else {
+                    call.reject("Couldn't read the photo (" + e.getClass().getSimpleName() + ").");
+                }
             } finally {
                 if (scanner != null) scanner.close();
                 if (recognizer != null) recognizer.close();

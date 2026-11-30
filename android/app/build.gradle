@@ -55,9 +55,10 @@ dependencies {
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
-    // On-device label reading (barcodes + printed text) for the photo scan
-    implementation 'com.google.mlkit:barcode-scanning:17.3.0'
-    implementation 'com.google.mlkit:text-recognition:16.0.1'
+    // On-device label reading (barcodes + printed text) for the photo scan.
+    // Google Play services versions: the models come from Play services, keeping the APK small.
+    implementation 'com.google.android.gms:play-services-mlkit-barcode-scanning:18.3.1'
+    implementation 'com.google.android.gms:play-services-mlkit-text-recognition:19.0.1'
 }
 
 apply from: 'capacitor.build.gradle'

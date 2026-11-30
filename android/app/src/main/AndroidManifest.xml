@@ -24,6 +24,9 @@
 
         </activity>
 
+        <!-- Download the label-reading models when the app is installed, not on the first scan. -->
+        <meta-data android:name="com.google.mlkit.vision.DEPENDENCIES" android:value="barcode,ocr" />
+
         <provider
             android:name="androidx.core.content.FileProvider"
             android:authorities="${applicationId}.fileprovider"
