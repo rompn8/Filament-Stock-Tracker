@@ -92,6 +92,20 @@ and the Google sign-in fingerprint stays the same). SHA-1: `EB:37:C5:AF:6C:7F:2A
 Test the scan flow in a browser: `npm run dev:emu`, open `http://localhost:5173/?fakenfc`, then
 `node tests/scan-e2e.mjs <library>` (feeds real tag dumps through a development-only fake reader).
 
+## Google Play (private internal testing)
+
+1. GitHub → Settings → Secrets and variables → Actions: add `PLAY_UPLOAD_PASSWORD` and `PLAY_UPLOAD_KEYSTORE_B64`
+   (the private upload key; never commit it). The next push publishes `peppercase-filament.aab` in the `play` release.
+2. Play Console → Create app → Testing → Internal testing → add testers' emails → Create new release → upload the `.aab`
+   (accept Play App Signing) → Save → Review → Start rollout. Share the opt-in link with the testers.
+3. Play Console → Test and release → App integrity → copy the **App signing key SHA-1** → Firebase → Project settings →
+   Android app → Add fingerprint (needed for Google sign-in in the Play build).
+4. Uninstall the side-loaded APK before installing from Play (different signing key).
+5. Optional: add `FIREBASE_SERVICE_ACCOUNT` (Firebase → Project settings → Service accounts → Generate new private key)
+   so `firestore.rules` is published automatically by `.github/workflows/firestore-rules.yml`.
+
+Privacy policy: https://rompn8.github.io/Filament-Stock-Tracker/privacy.html
+
 ## One-time setup (≈10 minutes)
 
 ### 1. Firebase (free, holds the database and logins)
